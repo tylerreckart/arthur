@@ -93,18 +93,15 @@ extension AppModel {
   }
 
   func applySettings() {
-    persistTranscript()
-    applyConnection()
     persistMcpRegistry()
-    audio.interruptPlayback()
-    connect()
+    reloadConnection()
   }
 
-  func reconnect() {
+  func reloadConnection() {
     persistTranscript()
     applyConnection()
     audio.interruptPlayback()
-    connect()
+    reconnect()
   }
 
   func applyConnection() {

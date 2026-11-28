@@ -188,7 +188,7 @@ struct SettingsView: View {
       .toolbar {
         if settingsPath.isEmpty {
           ToolbarItem(placement: .cancellationAction) {
-            Button("Reconnect") { model.reconnect() }
+            Button("Reconnect") { model.reloadConnection() }
           }
           ToolbarItem(placement: .confirmationAction) {
             Button("Done") {
@@ -229,7 +229,7 @@ struct SettingsView: View {
       set: { on in
         model.connectionOverride = on
         guard !on else { return }
-        model.reconnect()
+        model.reloadConnection()
       }
     )
   }
