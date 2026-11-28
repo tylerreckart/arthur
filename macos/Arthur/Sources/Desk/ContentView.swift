@@ -115,6 +115,11 @@ struct ContentView: View {
           } label: {
             Label("Memory", systemImage: "text.book.closed")
           }
+          Button {
+            model.subAgentsOpen = true
+          } label: {
+            Label("Sub agents", systemImage: "person.2")
+          }
           Divider()
           Button("Settings…") { model.settingsOpen = true }
         } label: {
@@ -140,6 +145,10 @@ struct ContentView: View {
     }
     .sheet(isPresented: $model.memoryOpen) {
       MemoryDesk()
+        .environment(model)
+    }
+    .sheet(isPresented: $model.subAgentsOpen) {
+      SubAgentDesk()
         .environment(model)
     }
     .sheet(isPresented: $model.activityOpen) {

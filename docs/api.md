@@ -499,8 +499,9 @@ device session so one person's card does not become the household's.
 ## Memory desk
 
 The Mac does not hold the Arbiter token. These routes use the device bearer
-and `X-Device-Id`, then Intercom forwards them to Arbiter. Only memory
-entries, schedules, and todos are reachable. The request body is not logged.
+and `X-Device-Id`, then Intercom forwards them to Arbiter. Memory entries,
+schedules, todos, and the specialist catalog are reachable. The model list
+is readable. The request body is not logged.
 
 `GET /v1/desk/memory/entries` lists or searches (`q`) active facts.
 `POST /v1/desk/memory/entries` puts a removed fact back.
@@ -513,6 +514,25 @@ reminders. `PATCH /v1/desk/schedules/:id` with `{"status":"canceled"}` or
 `"completed"` stops one. Reschedule creates the new phrase, then cancels
 the old row. `GET /v1/desk/todos` and `PATCH /v1/desk/todos/:id` complete
 or cancel an open todo the same way.
+
+## Sub agents
+
+The same device bearer and `X-Device-Id` reach the specialist catalog.
+Intercom forwards these to Arbiter and does not log the body. Arthur and
+the built-in master (`arthur` or `index`, any capitalization) can be read
+and cannot be replaced or removed. A write whose `id` is missing, reserved, or different
+from the path is rejected here and is not forwarded. Chat and orchestrate
+routes stay closed.
+
+`GET /v1/desk/agents` lists the catalog (`{"count", "agents":[...]}`).
+`GET /v1/desk/agents/:id` reads one. `POST /v1/desk/agents` creates one.
+The body is a constitution, or the same object wrapped as `agent_def`.
+`PATCH /v1/desk/agents/:id` replaces one specialist with a full constitution.
+`DELETE /v1/desk/agents/:id` removes one. `GET /v1/desk/models` lists model
+ids for the picker (`{"count", "models":[{"id", ...}]}`).
+
+A saved specialist is an id Arthur can call on the next turn. He still
+speaks the answer himself.
 
 The desk transcript keeps every saved line. The window shows the latest 40
 and an Earlier control reveals the previous page. Sidebar search matches

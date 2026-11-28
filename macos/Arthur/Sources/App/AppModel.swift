@@ -48,6 +48,11 @@ final class AppModel {
   var historyQuery = ""
   var historyFocus: UUID?
   var memoryOpen = false
+  var subAgentsOpen = false
+  var subAgents: [SubAgent] = []
+  var subAgentModels: [String] = []
+  var subAgentStatus = ""
+  var subAgentLoadState: DeskLoadState = .idle
   var memoryQuery = ""
   var memoryFacts: [MemoryFact] = []
   var memoryUndo: MemoryFact?
