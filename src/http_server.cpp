@@ -240,8 +240,7 @@ void start_streaming_turn(httplib::Response& res,
                           const std::string& transcript,
                           const std::string& turn_id,
                           int stt_ms,
-                          ClientContext client_context = {},
-                          SpeakerIdentity speaker = {}) {
+                          ClientContext client_context = {}) {
   auto state = std::make_shared<StreamingTurnState>();
   state->result.turn_id = turn_id;
   state->result.transcript = transcript;
@@ -276,11 +275,11 @@ void start_streaming_turn(httplib::Response& res,
       });
 
   auto pipeline = deps.pipeline;
-  std::thread([state, pipeline, device_id, transcript, turn_id, stt_ms, speaker,
+  std::thread([state, pipeline, device_id, transcript, turn_id, stt_ms,
                client_context = std::move(client_context)]() {
     StreamingAudioSink audio(state->stream);
     TurnResult result = pipeline->run_text_utterance(
-        device_id, transcript, audio, turn_id, stt_ms, client_context, speaker);
+        device_id, transcript, audio, turn_id, stt_ms, client_context);
     {
       std::lock_guard<std::mutex> lk(state->result_mu);
       state->result = std::move(result);
@@ -450,9 +449,7 @@ void run_http_server(ServerDeps deps) {
     }
 
     const std::string turn_id = intercom::make_turn_id();
-    const SpeakerIdentity speaker =
-        deps.pipeline->identify_pcm(pcm.data(), pcm.size(), sample_rate, deps.config.channels);
-    start_streaming_turn(res, deps, device_id, transcript, turn_id, stt_ms, {}, speaker);
+    start_streaming_turn(res, deps, device_id, transcript, turn_id, stt_ms, {});
   });
 
   svr.Post("/v1/utterance/text", [&](const httplib::Request& req, httplib::Response& res) {
@@ -485,119 +482,6 @@ void run_http_server(ServerDeps deps) {
     const std::string turn_id = intercom::make_turn_id();
     start_streaming_turn(res, deps, device_id, transcript, turn_id, -1, std::move(context));
   });
-
-  svr.Get("/v1/household/people", [&](const httplib::Request& req, httplib::Response& res) {
-    if (!device_authorized(deps, req)) {
-      res.status = 401;
-      res.set_content(R"({"error":"unauthorized"})", "application/json");
-      return;
-    }
-    nlohmann::json people = nlohmann::json::array();
-    for (const auto& person : deps.pipeline->list_people()) {
-      people.push_back({
-          {"id", person.person_id},
-          {"name", person.name},
-          {"calendar", person.calendar},
-          {"phrases", person.phrases},
-      });
-    }
-    res.set_content(nlohmann::json{{"people", people}}.dump(), "application/json");
-  });
-
-  svr.Post("/v1/household/people", [&](const httplib::Request& req, httplib::Response& res) {
-    if (!device_authorized(deps, req)) {
-      res.status = 401;
-      res.set_content(R"({"error":"unauthorized"})", "application/json");
-      return;
-    }
-    std::string name;
-    std::string calendar;
-    try {
-      auto body = nlohmann::json::parse(req.body.empty() ? "{}" : req.body);
-      if (body.contains("name") && body["name"].is_string()) name = body["name"].get<std::string>();
-      if (body.contains("calendar") && body["calendar"].is_string()) {
-        calendar = body["calendar"].get<std::string>();
-      }
-    } catch (...) {
-      res.status = 400;
-      res.set_content(R"({"error":"invalid json"})", "application/json");
-      return;
-    }
-    std::string err;
-    auto person = deps.pipeline->enroll_person(name, calendar, &err);
-    if (!person) {
-      res.status = 400;
-      nlohmann::json j = {{"error", err.empty() ? "could not enroll" : err}};
-      res.set_content(j.dump(), "application/json");
-      return;
-    }
-    nlohmann::json j = {
-        {"id", person->person_id},
-        {"name", person->name},
-        {"calendar", person->calendar},
-    };
-    res.set_content(j.dump(), "application/json");
-  });
-
-  svr.Delete(R"(/v1/household/people/([^/]+))",
-             [&](const httplib::Request& req, httplib::Response& res) {
-               if (!device_authorized(deps, req)) {
-                 res.status = 401;
-                 res.set_content(R"({"error":"unauthorized"})", "application/json");
-                 return;
-               }
-               std::string err;
-               if (!deps.pipeline->remove_person(req.matches[1], &err)) {
-                 res.status = 400;
-                 nlohmann::json j = {{"error", err.empty() ? "could not remove" : err}};
-                 res.set_content(j.dump(), "application/json");
-                 return;
-               }
-               res.set_content(R"({"removed":true})", "application/json");
-             });
-
-  svr.Post(R"(/v1/household/people/([^/]+)/voice)",
-           [&](const httplib::Request& req, httplib::Response& res) {
-             if (!device_authorized(deps, req)) {
-               res.status = 401;
-               res.set_content(R"({"error":"unauthorized"})", "application/json");
-               return;
-             }
-             int phrase = -1;
-             int sample_rate = deps.config.sample_rate;
-             std::string pcm_b64;
-             try {
-               auto body = nlohmann::json::parse(req.body.empty() ? "{}" : req.body);
-               if (body.contains("phrase") && body["phrase"].is_number_integer()) {
-                 phrase = body["phrase"].get<int>();
-               }
-               if (body.contains("sample_rate") && body["sample_rate"].is_number_integer()) {
-                 sample_rate = body["sample_rate"].get<int>();
-               }
-               if (body.contains("pcm") && body["pcm"].is_string()) {
-                 pcm_b64 = body["pcm"].get<std::string>();
-               }
-             } catch (...) {
-               res.status = 400;
-               res.set_content(R"({"error":"invalid json"})", "application/json");
-               return;
-             }
-             auto pcm = decode_base64(pcm_b64);
-             if (!pcm) {
-               res.status = 400;
-               res.set_content(R"({"error":"invalid audio"})", "application/json");
-               return;
-             }
-             std::string err;
-             if (!deps.pipeline->enroll_voice(req.matches[1], phrase, pcm->data(), pcm->size(),
-                                             sample_rate, &err)) {
-               res.status = 400;
-               nlohmann::json j = {{"error", err.empty() ? "could not enroll voice" : err}};
-               res.set_content(j.dump(), "application/json");
-               return;
-             }
-             res.set_content(R"({"stored":true})", "application/json");
-           });
 
   svr.Get("/v1/desk/memory/entries", [&](const httplib::Request& req, httplib::Response& res) {
     proxy_desk(deps, req, res, "GET", "/v1/memory/entries");

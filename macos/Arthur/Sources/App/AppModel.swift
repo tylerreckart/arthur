@@ -71,8 +71,6 @@ final class AppModel {
   var pendingWriteSummary = ""
   var rescheduleDates: [Int: Date] = [:]
   var sidebarNotice = ""
-  var householdEnrollOpen = false
-  var teachCancelled = false
   var editingMemoryId = 0
   var work: WorkState = .none
   /// Catalog display names, keyed by specialist id. Empty until the desk
@@ -204,13 +202,6 @@ final class AppModel {
   }
   /// True while Wake word is on and the input device is hardware-muted.
   var wakeMuted = false
-  var household: [HouseholdRoster.Person] = []
-  var teachName = ""
-  var teachCalendar = ""
-  var teaching = false
-  var teachPhrase = 0
-  var householdStatus = ""
-  var pendingSpeaker = ""
   /// Reminders list, Finder, Mail drafts, and opening a page or app.
   var macTools = false {
     didSet {
@@ -326,7 +317,6 @@ final class AppModel {
     draft = ConfigStore.loadDraft()
     loadMcpRegistry()
     publishCalendarPolicy()
-    loadHousehold()
     refreshSessionContinuity(initial: true)
     client.onEvent = { [weak self] event in
       // Already on the main queue. A MainActor task does not run during

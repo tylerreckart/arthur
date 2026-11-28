@@ -227,11 +227,6 @@ extension AppModel {
         text: "A screenshot is attached. They tapped Look. Answer from the image. Do not say you can see the screen live."
       ))
     }
-    if calendarSharing != .off, !household.isEmpty,
-       let shared = context.sources.first(where: { $0.name == "calendar" }),
-       !shared.text.hasPrefix("unavailable") {
-      context.sources.append(contentsOf: CalendarDesk.personalSources(people: household))
-    }
     if context.images.count > 2 {
       context.images = Array(context.images.prefix(2))
     }

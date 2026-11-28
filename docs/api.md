@@ -84,13 +84,12 @@ Fast-path phrases never call Arbiter:
 
 Social turns always go through Arthur's constitution so their tone and history match substantive conversation. Home intents that match but have no Home Assistant config fall through to Arthur (place weather remains local). News and markets fast-path when Intercom is confident and the fetch succeeds; otherwise Arthur speaks and Intercom still attaches a card if it can fetch structured data for that turn.
 
-When a short contextual follow-up follows a local clock, home, weather, news, or
-market answer, Intercom sends Arthur one bounded turn of private continuity
-metadata: the prior request, local answer, and fast-path kind. This lets turns
-such as `what about tomorrow?` continue naturally even though the previous turn
-did not run through Arbiter. The bridge is deliberately limited to clear,
-short follow-ups; unrelated requests are sent unchanged. Arthur's constitution
-instructs him to use this metadata silently and never quote it aloud.
+After a local clock, home, weather, news, or market answer, the next turn
+sends Arthur one bounded block of private continuity metadata: the prior
+request, local answer, and fast-path kind. The previous turn did not run
+through Arbiter, so this is how that answer joins the conversation, including
+when the new request is not a follow-up. Arthur's constitution tells him to
+use the block only when the request depends on it, and never to quote it.
 
 Successful light and volume actions also keep a normalized local request so
 short action follow-ups remain deterministic. `turn it off`, `the hallway too`,
@@ -118,7 +117,11 @@ each result, so `what time is it and the date` or
 `turn off the kitchen lights and the hallway` stays local. A bare later target
 inherits the preceding light action, and short tails such as `the news` expand
 to their normal local request. A combined market or news request stays one
-lookup. If any clause is not deterministic, the whole utterance is left intact.
+lookup. When the first clauses are local and a later one is not, the local
+clauses run and the rest is sent to Arthur with that local answer as
+continuity. If the first clause is not local, the whole utterance is left
+intact. A clause that looked local but could not be handled is not answered
+with a canned failure; it goes with the rest.
 
 After a news or markets card, a short pointer such as `the second one`,
 `read the first headline`, or `the last quote` speaks that item from the stored
@@ -173,7 +176,10 @@ completed sentence as depth-0 text deltas arrive. `early_flush_words` can force
 a lower-latency mid-clause start, but defaults to `0` so Kokoro receives a
 complete thought and preserves natural prosody. Forced fragments are marked as
 continuations rather than full stops. Remaining text is flushed after `done`;
-already-spoken sentences are not repeated.
+already-spoken sentences are not repeated. The session stores those spoken
+sentences. A cancel after speech has started keeps that partial answer.
+If Arbiter has sent neither text nor a tool call for 45 seconds, Intercom
+cancels the request and speaks “That's not coming through.”
 
 Related short sentences received together are synthesized as one phrase so
 prosody carries across them. PCM is faded once at the bridge and followed by
@@ -459,42 +465,6 @@ device: a 70 Hz high-pass filter, a 3.2 kHz presence lift, light envelope
 compression with a short release so consonants are not ducked, makeup gain,
 and a minus-one-decibel limiter. All parameters are
 under `kokoro.dsp`; set `enabled` to `false` for a bit-exact bypass.
-
-## Household voices
-
-Enrollment is server-side. The hallway firmware is unchanged.
-
-`GET /v1/household/people` lists `{id, name, calendar, phrases}`. It does not
-return voiceprints.
-
-`POST /v1/household/people` with `{"name":"Ada","calendar":"Ada"}` creates a
-person. `calendar` is the EventKit calendar title to prefer for that person.
-It may be empty.
-
-`POST /v1/household/people/:id/voice` with
-`{"pcm":"<base64 s16le mono>","sample_rate":24000,"phrase":0}` stores phrase
-0, 1, or 2. Sending the same phrase again replaces it. The daemon keeps a
-short voiceprint, not the audio. Three phrases are required before a voice
-can be named.
-
-`DELETE /v1/household/people/:id` removes the person, their prints, and their
-per-person follow-up memory.
-
-These routes use the same device bearer token and `X-Device-Id` as
-`POST /v1/home/event`.
-
-After a voice turn is transcribed, the socket may emit
-`{"type":"speaker","id":"pabcd1234","name":"Ada","confident":true}`.
-`confident` false has an empty id and name. The desk shows the name on the
-user line only when confident. A typed turn has no speaker event.
-
-The Mac may send the household `calendar` source plus one `cal-<person id>`
-source per enrolled calendar. Intercom keeps only the confident speaker's
-source, and drops every `cal-*` source when it is not sure. Lights and timers
-stay on the fast path for anyone in the room. Voiceprints, names, and
-calendar text are not written into `last_user`, `heard`, or the session
-transcript. Follow-up memory for a confident speaker is stored beside the
-device session so one person's card does not become the household's.
 
 ## Memory desk
 

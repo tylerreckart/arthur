@@ -148,11 +148,47 @@ std::string WhisperStt::transcribe(const std::vector<std::uint8_t>& pcm,
                                    int sample_rate,
                                    int channels,
                                    std::string* err) {
+  return transcribe_until(pcm, sample_rate, channels, err, nullptr);
+}
+
+void WhisperStt::abandon(std::atomic<bool>* cancel) {
+  if (!cancel) return;
+  cancel->store(true);
+  std::lock_guard<std::mutex> lk(inflight_mu_);
+  if (inflight_cancel_ != cancel || !inflight_client_) return;
+  static_cast<httplib::Client*>(inflight_client_)->stop();
+}
+
+std::string WhisperStt::transcribe_until(const std::vector<std::uint8_t>& pcm,
+                                         int sample_rate,
+                                         int channels,
+                                         std::string* err,
+                                         std::atomic<bool>* cancel) {
   if (pcm.empty()) {
     if (err) *err = "empty pcm";
     return {};
   }
+  if (cancel && cancel->load()) {
+    if (err) *err = "canceled";
+    return {};
+  }
   std::lock_guard<std::mutex> lk(mu_);
+  if (cancel && cancel->load()) {
+    if (err) *err = "canceled";
+    return {};
+  }
+  struct ClearInflight {
+    WhisperStt* self;
+    ~ClearInflight() {
+      std::lock_guard<std::mutex> gate(self->inflight_mu_);
+      self->inflight_cancel_ = nullptr;
+      self->inflight_client_ = nullptr;
+    }
+  } clear{this};
+  {
+    std::lock_guard<std::mutex> gate(inflight_mu_);
+    inflight_cancel_ = cancel;
+  }
   if (!server_url_.empty()) {
     std::string http_err;
     const std::string text = transcribe_http(pcm, sample_rate, channels, &http_err);
@@ -189,8 +225,27 @@ std::string WhisperStt::transcribe_http(const std::vector<std::uint8_t>& pcm,
   cli.set_connection_timeout(5, 0);
   cli.set_read_timeout(cfg_.timeout_seconds > 0 ? cfg_.timeout_seconds : 120, 0);
   cli.set_write_timeout(30, 0);
+  struct ClearClient {
+    WhisperStt* self;
+    ~ClearClient() {
+      std::lock_guard<std::mutex> gate(self->inflight_mu_);
+      self->inflight_client_ = nullptr;
+    }
+  } clear_client{this};
+  {
+    std::lock_guard<std::mutex> gate(inflight_mu_);
+    inflight_client_ = &cli;
+    if (inflight_cancel_ && inflight_cancel_->load()) {
+      if (err) *err = "canceled";
+      return {};
+    }
+  }
   const std::string path = parsed->path + "/inference";
   auto res = cli.Post(path.c_str(), items);
+  if (inflight_cancel_ && inflight_cancel_->load()) {
+    if (err) *err = "canceled";
+    return {};
+  }
   if (!res) {
     if (err) *err = "whisper server: connection failed";
     return {};

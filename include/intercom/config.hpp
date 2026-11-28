@@ -110,6 +110,8 @@ struct Config {
   int channels = 1;
   bool fast_path = true;
   bool warm_prefix = true;
+  // Cancel an Arbiter turn that has produced neither text nor a tool call.
+  int arbiter_first_byte_ms = 45000;
   HomeConfig home;
   NewsConfig news;
   MarketsConfig markets;

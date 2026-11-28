@@ -15,7 +15,6 @@
 		A10000000000000000000037 /* Mac/ActionGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000036 /* Mac/ActionGate.swift */; };
 		A10000000000000000000039 /* Mac/LocalDesk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000038 /* Mac/LocalDesk.swift */; };
 		A10000000000000000000041 /* Voice/WakePhrase.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000040 /* Voice/WakePhrase.swift */; };
-		A10000000000000000000043 /* Desk/HouseholdRoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000042 /* Desk/HouseholdRoster.swift */; };
 		A10000000000000000000045 /* Desk/HistorySearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000044 /* Desk/HistorySearch.swift */; };
 		A10000000000000000000047 /* Desk/DeskLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000046 /* Desk/DeskLibrary.swift */; };
 		A10000000000000000000049 /* Desk/Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000048 /* Desk/Activity.swift */; };
@@ -40,7 +39,6 @@
 		A10000000000000000000036 /* Mac/ActionGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/ActionGate.swift; sourceTree = "<group>"; };
 		A10000000000000000000038 /* Mac/LocalDesk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mac/LocalDesk.swift; sourceTree = "<group>"; };
 		A10000000000000000000040 /* Voice/WakePhrase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Voice/WakePhrase.swift; sourceTree = "<group>"; };
-		A10000000000000000000042 /* Desk/HouseholdRoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk/HouseholdRoster.swift; sourceTree = "<group>"; };
 		A10000000000000000000044 /* Desk/HistorySearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk/HistorySearch.swift; sourceTree = "<group>"; };
 		A10000000000000000000046 /* Desk/DeskLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk/DeskLibrary.swift; sourceTree = "<group>"; };
 		A10000000000000000000048 /* Desk/Activity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk/Activity.swift; sourceTree = "<group>"; };
@@ -127,7 +125,6 @@
 				A10000000000000000000036 /* Mac/ActionGate.swift */,
 				A10000000000000000000038 /* Mac/LocalDesk.swift */,
 				A10000000000000000000040 /* Voice/WakePhrase.swift */,
-				A10000000000000000000042 /* Desk/HouseholdRoster.swift */,
 				A10000000000000000000044 /* Desk/HistorySearch.swift */,
 				A10000000000000000000046 /* Desk/DeskLibrary.swift */,
 				A10000000000000000000048 /* Desk/Activity.swift */,
@@ -268,7 +265,6 @@
 				A10000000000000000000037 /* Mac/ActionGate.swift in Sources */,
 				A10000000000000000000039 /* Mac/LocalDesk.swift in Sources */,
 				A10000000000000000000041 /* Voice/WakePhrase.swift in Sources */,
-				A10000000000000000000043 /* Desk/HouseholdRoster.swift in Sources */,
 				A10000000000000000000045 /* Desk/HistorySearch.swift in Sources */,
 				A10000000000000000000047 /* Desk/DeskLibrary.swift in Sources */,
 				A10000000000000000000049 /* Desk/Activity.swift in Sources */,

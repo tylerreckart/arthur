@@ -485,7 +485,6 @@ extension AppModel {
   }
 
   func beginHearing() {
-    pendingSpeaker = ""
     hearingLineId = UUID()
     hearingText = "…"
   }

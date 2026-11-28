@@ -34,13 +34,6 @@ extension AppModel {
         audio.playPCM(data)
         ingestSpeakLevel(AudioIO.pcmLevel(data, gain: 2.4))
       }
-    case .speaker(_, let name, let confident):
-      let label = HouseholdRoster.indicator(name: name, confident: confident)
-      pendingSpeaker = label
-      if let idx = discussion.firstIndex(where: { $0.id == hearingLineId }) {
-        discussion[idx].speakerName = label
-        persistTranscript()
-      }
     case .heard(let text, let partial):
       switch HeardLine.interpret(text: text, partial: partial) {
       case .live(let line):

@@ -14,6 +14,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
+#include <atomic>
 #include <cerrno>
 #include <chrono>
 #include <cstring>
@@ -241,7 +243,7 @@ class SocketAudioSink : public AudioSink {
       if (!spread) j["tool"] = value;
     } else if (t == "status") {
       j["phase"] = value;
-    } else if (t == "surface" || t == "approval" || t == "speaker") {
+    } else if (t == "surface" || t == "approval") {
       try {
         auto extra = nlohmann::json::parse(value.empty() ? "{}" : value);
         if (extra.is_object()) {
@@ -594,6 +596,8 @@ void WsServer::handle_client(int fd) {
     int generation = 0;
     std::string last;
     std::size_t mark = 0;
+    std::shared_ptr<std::atomic<bool>> cancel =
+        std::make_shared<std::atomic<bool>>(false);
   };
   auto live_heard = std::make_shared<LiveHeard>();
   std::future<void> heard_job;
@@ -627,19 +631,22 @@ void WsServer::handle_client(int fd) {
       }
     }
     int gen = 0;
+    auto job_cancel = std::make_shared<std::atomic<bool>>(false);
     {
       std::lock_guard<std::mutex> lk(live_heard->mu);
       live_heard->mark = pcm.size();
+      live_heard->cancel = job_cancel;
       gen = live_heard->generation;
     }
     auto copy = pcm;
     heard_job = std::async(std::launch::async, [this, live_heard, copy = std::move(copy), gen,
-                                                &send_text]() {
+                                                job_cancel, &send_text]() {
       std::string err;
       std::string text;
       try {
-        text = deps_.pipeline->stt().transcribe(
-            copy, deps_.config.sample_rate, deps_.config.channels, &err);
+        text = deps_.pipeline->stt().transcribe_until(
+            copy, deps_.config.sample_rate, deps_.config.channels, &err,
+            job_cancel.get());
       } catch (...) {
         return;
       }
@@ -655,6 +662,34 @@ void WsServer::handle_client(int fd) {
 
   auto submit_pcm = [&](bool automatic, const nlohmann::json* frame) {
     if (pcm.empty()) return;
+    std::string reused;
+    const std::size_t tail_bytes = static_cast<std::size_t>(
+        std::max(0, deps_.config.sample_rate) * std::max(1, deps_.config.channels) * 2 * 2 / 5);
+    bool running = false;
+    std::size_t mark = 0;
+    std::shared_ptr<std::atomic<bool>> job_cancel;
+    {
+      std::lock_guard<std::mutex> lk(live_heard->mu);
+      mark = live_heard->mark;
+      job_cancel = live_heard->cancel;
+      running = heard_job.valid() &&
+                heard_job.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready;
+    }
+    const bool close_enough = pcm.size() >= mark && pcm.size() - mark <= tail_bytes;
+    if (running && close_enough) {
+      heard_job.wait();
+      std::lock_guard<std::mutex> lk(live_heard->mu);
+      reused = live_heard->last;
+    } else if (running) {
+      if (job_cancel) {
+        job_cancel->store(true);
+        deps_.pipeline->stt().abandon(job_cancel.get());
+      }
+      heard_job.wait();
+    } else if (close_enough) {
+      std::lock_guard<std::mutex> lk(live_heard->mu);
+      reused = live_heard->last;
+    }
     bump_heard();
     retire_active();
     ignore_empty_end = true;
@@ -670,11 +705,11 @@ void WsServer::handle_client(int fd) {
     ClientContext turn_context = take_context(frame);
     turn_future = std::async(std::launch::async,
         [this, fd, hub, device_id, turn_id, turn_pcm = std::move(turn_pcm),
-         turn_context = std::move(turn_context), &direct_send_mu]() {
+         turn_context = std::move(turn_context), reused, &direct_send_mu]() {
           SocketAudioSink sink(fd, hub, device_id, &direct_send_mu);
           auto result = deps_.pipeline->run_utterance(
               device_id, turn_pcm, deps_.config.sample_rate,
-              deps_.config.channels, sink, turn_id, turn_context);
+              deps_.config.channels, sink, turn_id, turn_context, reused);
           if (result.turn_id.empty()) result.turn_id = turn_id;
           return result;
         });
