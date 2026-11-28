@@ -118,8 +118,8 @@ extension AppModel {
       if phase != .speaking, phase != .listening, phase != .thinking {
         become(.thinking)
       }
-    case .working(let tool):
-      setWork(.tool(tool))
+    case .working(let tool, let agents):
+      setWork(.tool(tool, agents: agents))
       if phase == .idle { become(.thinking) }
     case .status(let value):
       if value == "thinking", phase != .speaking, phase != .listening {

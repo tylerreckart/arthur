@@ -19,9 +19,12 @@ struct ArbiterStreamCallbacks {
   std::function<void(const std::string& delta)> on_text_delta;
   // Master (depth 0) tool_call — name only; do not speak it.
   std::function<void(const std::string& tool)> on_tool_call;
-  // How many delegated or JIT streams are open. Fires when the count
-  // changes, including back to 0 once the last child closes.
-  std::function<void(int open_workers)> on_workers;
+  // One open child called a tool. Fires only while that child is the sole
+  // open stream, so the desk can name them.
+  std::function<void(const std::string& tool, const std::string& agent)> on_child_tool;
+  // Who is still open. Fires when the count changes, including back to an
+  // empty list once the last child closes. Order follows stream_start.
+  std::function<void(const std::vector<std::string>& open_agents)> on_workers;
   // Terminal done content (full reply) and ok flag.
   std::function<void(bool ok, const std::string& content, const std::string& error)> on_done;
 };

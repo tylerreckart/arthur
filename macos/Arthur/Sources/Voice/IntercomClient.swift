@@ -14,7 +14,7 @@ enum IntercomEvent {
   case forming(String)
   case surface(turnId: String, surface: ChatSurface)
   case approval(id: String, granted: Bool)
-  case working(String)
+  case working(tool: String, agents: [String])
   case status(String)
   case error(String)
   case disconnected(String)
@@ -363,7 +363,9 @@ final class IntercomClient: NSObject, URLSessionWebSocketDelegate {
         granted: json["granted"] as? Bool ?? false
       ))
     case "working":
-      emit(.working(json["tool"] as? String ?? json["text"] as? String ?? ""))
+      let tool = json["tool"] as? String ?? json["text"] as? String ?? ""
+      let agents = (json["agents"] as? [Any])?.compactMap { $0 as? String } ?? []
+      emit(.working(tool: tool, agents: agents))
     case "status":
       emit(.status(json["phase"] as? String ?? json["text"] as? String ?? ""))
     case "error":

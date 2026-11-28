@@ -26,14 +26,27 @@ std::string to_speakable(std::string_view text);
 
 // Open depth>0 streams on one Arbiter turn. `/parallel` children and
 // reconcile JIT clones both show up here; the master (depth 0) does not.
+// `agents()` is start order, one entry per open stream, so the same id
+// can appear twice when two children share a specialist.
 class DelegationRoster {
  public:
-  void start(int stream_id, int depth);
+  void start(int stream_id, int depth, std::string_view agent = {});
   void end(int stream_id, int depth);
-  int open() const { return static_cast<int>(ids_.size()); }
+  int open() const { return static_cast<int>(slots_.size()); }
+  std::vector<std::string> agents() const;
+  std::string agent_for(int stream_id) const;
 
  private:
-  std::vector<int> ids_;
+  struct Slot {
+    int stream_id = -1;
+    std::string agent;
+  };
+  std::vector<Slot> slots_;
 };
+
+// JSON object for a `working` socket event. `tool` stays the phase or the
+// tool name. `agents` lists who is still open.
+std::string working_event_value(std::string_view tool,
+                                const std::vector<std::string>& agents);
 
 }  // namespace intercom

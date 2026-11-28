@@ -23,6 +23,7 @@
 		A10000000000000000000052 /* Surface/SurfaceNews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000053 /* Surface/SurfaceNews.swift */; };
 		A10000000000000000000054 /* Surface/SurfaceMarkets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000055 /* Surface/SurfaceMarkets.swift */; };
 		A10000000000000000000056 /* Surface/JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000057 /* Surface/JSONValue.swift */; };
+		A10000000000000000000059 /* Desk/SubAgents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000058 /* Desk/SubAgents.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +47,7 @@
 		A10000000000000000000053 /* Surface/SurfaceNews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surface/SurfaceNews.swift; sourceTree = "<group>"; };
 		A10000000000000000000055 /* Surface/SurfaceMarkets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surface/SurfaceMarkets.swift; sourceTree = "<group>"; };
 		A10000000000000000000057 /* Surface/JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surface/JSONValue.swift; sourceTree = "<group>"; };
+		A10000000000000000000058 /* Desk/SubAgents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk/SubAgents.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -127,6 +129,7 @@
 				A10000000000000000000053 /* Surface/SurfaceNews.swift */,
 				A10000000000000000000055 /* Surface/SurfaceMarkets.swift */,
 				A10000000000000000000057 /* Surface/JSONValue.swift */,
+				A10000000000000000000058 /* Desk/SubAgents.swift */,
 			);
 			name = TestSupport;
 			path = Sources;
@@ -255,6 +258,7 @@
 				A10000000000000000000052 /* Surface/SurfaceNews.swift in Sources */,
 				A10000000000000000000054 /* Surface/SurfaceMarkets.swift in Sources */,
 				A10000000000000000000056 /* Surface/JSONValue.swift in Sources */,
+				A10000000000000000000059 /* Desk/SubAgents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1332,15 +1332,59 @@ std::string tighten_punctuation(std::string_view s) {
 
 }  // namespace
 
-void DelegationRoster::start(int stream_id, int depth) {
+void DelegationRoster::start(int stream_id, int depth, std::string_view agent) {
   if (depth <= 0 || stream_id < 0) return;
-  if (std::find(ids_.begin(), ids_.end(), stream_id) != ids_.end()) return;
-  ids_.push_back(stream_id);
+  for (const auto& slot : slots_) {
+    if (slot.stream_id == stream_id) return;
+  }
+  slots_.push_back(Slot{stream_id, std::string(agent)});
 }
 
 void DelegationRoster::end(int stream_id, int depth) {
   if (depth == 0) return;
-  ids_.erase(std::remove(ids_.begin(), ids_.end(), stream_id), ids_.end());
+  slots_.erase(std::remove_if(slots_.begin(), slots_.end(),
+                              [&](const Slot& slot) { return slot.stream_id == stream_id; }),
+               slots_.end());
+}
+
+std::vector<std::string> DelegationRoster::agents() const {
+  std::vector<std::string> out;
+  out.reserve(slots_.size());
+  for (const auto& slot : slots_) out.push_back(slot.agent);
+  return out;
+}
+
+std::string DelegationRoster::agent_for(int stream_id) const {
+  for (const auto& slot : slots_) {
+    if (slot.stream_id == stream_id) return slot.agent;
+  }
+  return {};
+}
+
+std::string working_event_value(std::string_view tool, const std::vector<std::string>& agents) {
+  auto escape = [](std::string_view raw) {
+    std::string out;
+    out.reserve(raw.size());
+    for (unsigned char c : raw) {
+      switch (c) {
+        case '"': out += "\\\""; break;
+        case '\\': out += "\\\\"; break;
+        default: out.push_back(static_cast<char>(c)); break;
+      }
+    }
+    return out;
+  };
+  std::string out = "{\"tool\":\"";
+  out += escape(tool);
+  out += "\",\"agents\":[";
+  for (std::size_t i = 0; i < agents.size(); ++i) {
+    if (i != 0) out.push_back(',');
+    out.push_back('"');
+    out += escape(agents[i]);
+    out.push_back('"');
+  }
+  out += "]}";
+  return out;
 }
 
 std::string ToolSpeechGate::push(std::string_view delta) {

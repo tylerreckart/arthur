@@ -123,21 +123,42 @@ int main() {
   CHECK_EQ(route.flush(), "");
 
   intercom::DelegationRoster roster;
-  roster.start(0, 0);
+  roster.start(0, 0, "index");
   CHECK(roster.open() == 0);
-  roster.start(1, 1);
-  roster.start(2, 1);
-  roster.start(1, 1);
+  CHECK(roster.agents().empty());
+  roster.start(1, 1, "researcher");
+  roster.start(2, 1, "news-desk");
+  roster.start(1, 1, "ignored");
   CHECK(roster.open() == 2);
+  CHECK(roster.agents().size() == 2);
+  CHECK(roster.agents()[0] == "researcher");
+  CHECK(roster.agents()[1] == "news-desk");
+  CHECK(roster.agent_for(2) == "news-desk");
   roster.end(1, 1);
   CHECK(roster.open() == 1);
+  CHECK(roster.agents().size() == 1);
+  CHECK(roster.agents()[0] == "news-desk");
   roster.end(0, 0);
   CHECK(roster.open() == 1);
   roster.end(2, 1);
   CHECK(roster.open() == 0);
-  roster.start(3, 2);
+  roster.start(3, 2, "tides");
+  roster.start(4, 1, "researcher");
+  CHECK(roster.open() == 2);
+  CHECK(roster.agents()[0] == "tides");
+  CHECK(roster.agents()[1] == "researcher");
   roster.end(3, -1);
+  CHECK(roster.open() == 1);
+  CHECK(roster.agent_for(4) == "researcher");
+  roster.end(4, 1);
   CHECK(roster.open() == 0);
+
+  CHECK_EQ(intercom::working_event_value("parallel", {"researcher", "news-desk"}),
+           "{\"tool\":\"parallel\",\"agents\":[\"researcher\",\"news-desk\"]}");
+  CHECK_EQ(intercom::working_event_value("synthesis", {}),
+           "{\"tool\":\"synthesis\",\"agents\":[]}");
+  CHECK_EQ(intercom::working_event_value("fetch", {"a\"b"}),
+           "{\"tool\":\"fetch\",\"agents\":[\"a\\\"b\"]}");
 
   if (g_fails != 0) {
     std::cerr << g_fails << " failure(s)\n";

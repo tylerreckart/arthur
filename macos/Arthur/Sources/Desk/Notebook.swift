@@ -261,21 +261,94 @@ enum ArthurLiveReply {
 enum WorkState: Equatable {
   case none
   case findingWords
-  case tool(String)
+  case tool(String, agents: [String])
   case speaking
 
-  var line: String {
+  func line(names: [String: String] = [:]) -> String {
     switch self {
     case .none: return ""
     case .findingWords: return "Finding the words. I am not sure how long."
-    case .tool(let name): return WorkState.describe(name)
+    case .tool(let name, let agents): return WorkState.describe(name, agents: agents, names: names)
     case .speaking: return "Speaking."
     }
   }
 
-  static func describe(_ tool: String) -> String {
+  static func describe(_ tool: String, agents: [String] = [], names: [String: String] = [:]) -> String {
     let t = tool.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-    switch t {
+    if t == "synthesis" { return "Pulling that together." }
+    let labels = specialistLabels(agents, names: names)
+    if t == "delegate" || t == "agent" || t == "parallel" {
+      if labels.isEmpty { return t == "parallel" ? "Looking into a few things at once." : "Getting a second look." }
+      return looking(labels, ids: agents, names: names)
+    }
+    if labels.count == 1 {
+      if let verb = verbPhrase(t) { return "\(labels[0]) \(verb)." }
+      return "\(labels[0]) is working on it."
+    }
+    if !labels.isEmpty { return looking(labels, ids: agents, names: names) }
+    return generic(t)
+  }
+
+  static func spokenName(_ id: String, names: [String: String]) -> String {
+    let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty { return "" }
+    if let known = names[trimmed]?.trimmingCharacters(in: .whitespacesAndNewlines), !known.isEmpty {
+      return known
+    }
+    let pieces = trimmed.split { $0 == "-" || $0 == "_" }.map { $0.lowercased() }
+    guard let first = pieces.first, let head = first.first else { return trimmed }
+    let lead = String(head).uppercased() + first.dropFirst()
+    return ([lead] + pieces.dropFirst()).joined(separator: " ")
+  }
+
+  private static func specialistLabels(_ ids: [String], names: [String: String]) -> [String] {
+    ids.compactMap { id in
+      let name = spokenName(id, names: names)
+      return name.isEmpty ? nil : name
+    }
+  }
+
+  private static func looking(_ labels: [String], ids: [String], names: [String: String]) -> String {
+    let present = ids.filter { !spokenName($0, names: names).isEmpty }
+    if present.count >= 2, Set(present).count == 1, let only = labels.first {
+      return "\(only) is looking at \(countWord(present.count)) parts."
+    }
+    switch labels.count {
+    case 0: return "Getting a second look."
+    case 1: return "\(labels[0]) is looking."
+    case 2: return "\(labels[0]) and \(labels[1]) are looking."
+    case 3: return "\(labels[0]), \(labels[1]), and \(labels[2]) are looking."
+    default:
+      let extra = labels.count - 3
+      return "\(labels[0]), \(labels[1]), \(labels[2]), and \(extra) more are looking."
+    }
+  }
+
+  private static func countWord(_ n: Int) -> String {
+    switch n {
+    case 2: return "two"
+    case 3: return "three"
+    case 4: return "four"
+    default: return "\(n)"
+    }
+  }
+
+  private static func verbPhrase(_ tool: String) -> String? {
+    switch tool {
+    case "search": return "is looking something up"
+    case "fetch": return "is reading a page"
+    case "browse": return "is looking at a page"
+    case "mem": return "is checking what they already know"
+    case "exec": return "is doing something on the host"
+    case "schedule": return "is setting a reminder"
+    case "write": return "is writing a note"
+    case "read", "list": return "is looking through files"
+    default: return nil
+    }
+  }
+
+  private static func generic(_ tool: String) -> String {
+    switch tool {
     case "search": return "Looking something up."
     case "delegate", "agent": return "Getting a second look."
     case "parallel": return "Looking into a few things at once."

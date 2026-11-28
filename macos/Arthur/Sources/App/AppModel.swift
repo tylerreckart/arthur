@@ -73,6 +73,10 @@ final class AppModel {
   var teachCancelled = false
   var editingMemoryId = 0
   var work: WorkState = .none
+  /// Catalog display names, keyed by specialist id. Empty until the desk
+  /// has read the agent list. The work line humanizes an id when this misses.
+  var specialistNames: [String: String] = [:]
+  var workLine: String { work.line(names: specialistNames) }
   var youSaid = ""
   var formingText = ""
   /// Stable id for the in-flight Arthur bubble so `.forming` → `.said`

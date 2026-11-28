@@ -121,26 +121,45 @@ void parse_sse_buffer(std::string& buf,
       int depth = 0;
       if (have_depth) depth = event_depth();
       else if (sid > 0) depth = 1;
+      std::string agent;
+      if (j.contains("agent") && j["agent"].is_string()) {
+        agent = j["agent"].get<std::string>();
+      }
       if (roster && sid >= 0) {
-        if (event_name == "stream_start") roster->start(sid, depth);
+        if (event_name == "stream_start") roster->start(sid, depth, agent);
         else roster->end(sid, have_depth ? depth : -1);
         const int n = roster->open();
         if (workers_published && *workers_published != n) {
           *workers_published = n;
-          if (cbs.on_workers) cbs.on_workers(n);
+          if (cbs.on_workers) cbs.on_workers(roster->agents());
         }
       }
     } else if (event_name == "text" && cbs.on_text_delta) {
       if (master_text && j.contains("delta") && j["delta"].is_string()) {
         cbs.on_text_delta(j["delta"].get<std::string>());
       }
-    } else if (event_name == "tool_call" && cbs.on_tool_call) {
-      if (event_depth() == 0) {
-        std::string tool;
-        if (j.contains("tool") && j["tool"].is_string()) {
-          tool = j["tool"].get<std::string>();
+    } else if (event_name == "tool_call") {
+      std::string tool;
+      if (j.contains("tool") && j["tool"].is_string()) {
+        tool = j["tool"].get<std::string>();
+      }
+      int sid = -1;
+      if (j.contains("stream_id") && j["stream_id"].is_number()) {
+        sid = static_cast<int>(j["stream_id"].get<double>());
+      }
+      const bool have_depth = j.contains("depth") && j["depth"].is_number();
+      int depth = 0;
+      if (have_depth) depth = event_depth();
+      else if (sid > 0) depth = 1;
+      if (depth <= 0) {
+        if (cbs.on_tool_call) cbs.on_tool_call(tool);
+      } else if (roster && roster->open() == 1 && cbs.on_child_tool) {
+        std::string agent = sid >= 0 ? roster->agent_for(sid) : "";
+        if (agent.empty()) {
+          const auto open = roster->agents();
+          if (!open.empty()) agent = open.front();
         }
-        cbs.on_tool_call(tool);
+        cbs.on_child_tool(tool, agent);
       }
     } else if (event_name == "done") {
       *got_done = true;

@@ -83,6 +83,7 @@ extension AppModel {
       token: config.deviceToken,
       deviceId: config.deviceId
     )
+    refreshSpecialistNames()
   }
 
   func applySettings() {
