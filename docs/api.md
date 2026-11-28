@@ -538,6 +538,17 @@ The desk transcript keeps every saved line. The window shows the latest 40
 and an Earlier control reveals the previous page. Sidebar search matches
 the text in `conversations.json`.
 
+Arthur can look up those other saved threads during a turn. The Mac exposes
+`conversations.search` and `conversations.read` on the local `arthur` MCP
+server, the same loopback endpoint as the calendar tools. Search lists or
+matches the other threads. Read returns one of them by id or title. Both
+omit the open thread, because that transcript is already the Arbiter
+conversation. He is told to speak the substance and not the ids. The tools
+read the in-memory library for the device the desk loaded. They answer
+only while the Mac app is running and Arbiter can call that loopback
+server, which is the same path the calendar tools use. A hallway turn
+can use them in that setup.
+
 ## Speak-back (scheduled reminders)
 
 When `speakback.enabled` is true (default), Intercom subscribes to Arbiter's

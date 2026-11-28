@@ -10,7 +10,7 @@ STT and TTS run on the machine that hosts the Intercom daemon. [whisper.cpp](htt
 
 **Intercom daemon** — HTTP on `:8090` (`POST /v1/utterance`, health, cancel) and a WebSocket hub on `:8093` (`/v1/stream`). It owns STT, TTS, the turn pipeline, device sessions, optional Home Assistant fast-path, and speak-back from Arbiter’s notification stream.
 
-**Mac desk app** (`macos/Arthur`) — a native SwiftUI window plus a menu-bar droplet. Click the droplet, hold it, or use the global shortcut to talk. The app keeps the full conversation, and uses the same WebSocket, `device_token`, and device id for shared memory.
+**Mac desk app** (`macos/Arthur`) — a native SwiftUI window plus a menu-bar droplet. Click the droplet, hold it, or use the global shortcut to talk. The app keeps every conversation, and uses the same WebSocket, `device_token`, and device id for shared memory. During a turn Arthur can search and read the other saved threads. The one that is open stays in the turn itself.
 
 **Hardware device** (`firmware/`, `hardware/`) — a thin audio endpoint. Firmware for an ESP32-S3 (Arduino Nano ESP32 or a board with the same pin map) plus I2S mic (INMP441) and amp (MAX98357A) lives in `firmware/nano-esp32/intercom-endpoint`.
 

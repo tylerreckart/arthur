@@ -47,6 +47,10 @@ final class ArthurWorkTests: XCTestCase {
     XCTAssertEqual(WorkState.describe("parallel", agents: []), "Looking into a few things at once.")
     XCTAssertEqual(WorkState.describe("search"), "Looking something up.")
     XCTAssertEqual(
+      WorkState.describe("conversations.search"),
+      "Looking through earlier conversations."
+    )
+    XCTAssertEqual(
       WorkState.describe("delegate", agents: ["news-desk"]),
       "News desk is looking."
     )

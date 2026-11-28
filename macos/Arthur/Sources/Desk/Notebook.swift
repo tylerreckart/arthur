@@ -334,6 +334,7 @@ enum WorkState: Equatable {
   }
 
   private static func verbPhrase(_ tool: String) -> String? {
+    if tool.contains("conversation") { return "is looking through earlier conversations" }
     switch tool {
     case "search": return "is looking something up"
     case "fetch": return "is reading a page"
@@ -348,6 +349,7 @@ enum WorkState: Equatable {
   }
 
   private static func generic(_ tool: String) -> String {
+    if tool.contains("conversation") { return "Looking through earlier conversations." }
     switch tool {
     case "search": return "Looking something up."
     case "delegate", "agent": return "Getting a second look."

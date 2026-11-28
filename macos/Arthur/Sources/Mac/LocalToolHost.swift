@@ -12,6 +12,10 @@ struct LocalToolHost {
   var finderText: (String) -> String = { _ in
     "unavailable. Finder search is off. If they ask, say you cannot look. Do not invent files."
   }
+  /// action is "search" or "read". The second value is the query, title, or id.
+  var conversationsText: (String, String) -> String = { _, _ in
+    ConversationRecall.unavailable
+  }
   var calendarText: (String) -> String
 
   /// Nil when the body is a notification and the HTTP server should answer 202.
@@ -61,6 +65,19 @@ struct LocalToolHost {
       let query = (arguments["query"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
       return [
         "content": [["type": "text", "text": finderText(query)]],
+        "isError": false,
+      ]
+    case "conversations.search":
+      let query = (arguments["query"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+      return [
+        "content": [["type": "text", "text": conversationsText("search", query)]],
+        "isError": false,
+      ]
+    case "conversations.read":
+      let id = (arguments["id"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+      let title = (arguments["title"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+      return [
+        "content": [["type": "text", "text": conversationsText("read", id.isEmpty ? title : id)]],
         "isError": false,
       ]
     case "calendar.move", "calendar.create", "reminders.create", "reminders.complete",
@@ -217,6 +234,27 @@ struct LocalToolHost {
           "confirmed": ["type": "boolean"],
         ],
         "required": ["name"],
+      ],
+    ],
+    [
+      "name": "conversations.search",
+      "description": "Search saved conversations other than the one that is open. query is their words, or empty to list recent threads. Returns titles, ids, and short lines. The open conversation is omitted. Speak the substance. Do not mention ids or that you looked this up. Do not invent lines.",
+      "inputSchema": [
+        "type": "object",
+        "properties": [
+          "query": ["type": "string", "description": "Words from the other conversation. Omit to list recent threads."],
+        ],
+      ],
+    ],
+    [
+      "name": "conversations.read",
+      "description": "Read one saved conversation other than the one that is open. Pass id or title from conversations.search. Speak the substance. Do not mention ids or that you looked this up. Do not invent lines.",
+      "inputSchema": [
+        "type": "object",
+        "properties": [
+          "id": ["type": "string", "description": "Conversation id from conversations.search."],
+          "title": ["type": "string", "description": "Conversation title, when you do not have an id."],
+        ],
       ],
     ],
   ]
