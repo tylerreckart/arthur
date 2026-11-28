@@ -3,6 +3,7 @@
 #include "intercom/config.hpp"
 #include "intercom/stt.hpp"
 
+#include <atomic>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -23,6 +24,12 @@ class WhisperStt : public SttProvider {
                          int sample_rate,
                          int channels,
                          std::string* err) override;
+  std::string transcribe_until(const std::vector<std::uint8_t>& pcm,
+                               int sample_rate,
+                               int channels,
+                               std::string* err,
+                               std::atomic<bool>* cancel) override;
+  void abandon(std::atomic<bool>* cancel) override;
 
   bool ready(std::string* detail) const override;
 
@@ -41,6 +48,9 @@ class WhisperStt : public SttProvider {
   std::string server_url_;
   std::unique_ptr<ManagedServer> child_;
   mutable std::mutex mu_;
+  std::mutex inflight_mu_;
+  std::atomic<bool>* inflight_cancel_ = nullptr;
+  void* inflight_client_ = nullptr;
 };
 
 }  // namespace intercom

@@ -84,13 +84,12 @@ Fast-path phrases never call Arbiter:
 
 Social turns always go through Arthur's constitution so their tone and history match substantive conversation. Home intents that match but have no Home Assistant config fall through to Arthur (place weather remains local). News and markets fast-path when Intercom is confident and the fetch succeeds; otherwise Arthur speaks and Intercom still attaches a card if it can fetch structured data for that turn.
 
-When a short contextual follow-up follows a local clock, home, weather, news, or
-market answer, Intercom sends Arthur one bounded turn of private continuity
-metadata: the prior request, local answer, and fast-path kind. This lets turns
-such as `what about tomorrow?` continue naturally even though the previous turn
-did not run through Arbiter. The bridge is deliberately limited to clear,
-short follow-ups; unrelated requests are sent unchanged. Arthur's constitution
-instructs him to use this metadata silently and never quote it aloud.
+After a local clock, home, weather, news, or market answer, the next turn
+sends Arthur one bounded block of private continuity metadata: the prior
+request, local answer, and fast-path kind. The previous turn did not run
+through Arbiter, so this is how that answer joins the conversation, including
+when the new request is not a follow-up. Arthur's constitution tells him to
+use the block only when the request depends on it, and never to quote it.
 
 Successful light and volume actions also keep a normalized local request so
 short action follow-ups remain deterministic. `turn it off`, `the hallway too`,
@@ -118,7 +117,11 @@ each result, so `what time is it and the date` or
 `turn off the kitchen lights and the hallway` stays local. A bare later target
 inherits the preceding light action, and short tails such as `the news` expand
 to their normal local request. A combined market or news request stays one
-lookup. If any clause is not deterministic, the whole utterance is left intact.
+lookup. When the first clauses are local and a later one is not, the local
+clauses run and the rest is sent to Arthur with that local answer as
+continuity. If the first clause is not local, the whole utterance is left
+intact. A clause that looked local but could not be handled is not answered
+with a canned failure; it goes with the rest.
 
 After a news or markets card, a short pointer such as `the second one`,
 `read the first headline`, or `the last quote` speaks that item from the stored
@@ -173,7 +176,10 @@ completed sentence as depth-0 text deltas arrive. `early_flush_words` can force
 a lower-latency mid-clause start, but defaults to `0` so Kokoro receives a
 complete thought and preserves natural prosody. Forced fragments are marked as
 continuations rather than full stops. Remaining text is flushed after `done`;
-already-spoken sentences are not repeated.
+already-spoken sentences are not repeated. The session stores those spoken
+sentences. A cancel after speech has started keeps that partial answer.
+If Arbiter has sent neither text nor a tool call for 45 seconds, Intercom
+cancels the request and speaks “That's not coming through.”
 
 Related short sentences received together are synthesized as one phrase so
 prosody carries across them. PCM is faded once at the bridge and followed by

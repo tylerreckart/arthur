@@ -73,7 +73,8 @@ class TurnPipeline {
                            int channels,
                            AudioSink& sink,
                            std::string turn_id = {},
-                           ClientContext client_context = {});
+                           ClientContext client_context = {},
+                           std::string known_transcript = {});
 
   // Same as run_utterance after STT — used when the transport already has text
   // (HTTP sets X-Transcript before streaming PCM; WS can feed partials later).

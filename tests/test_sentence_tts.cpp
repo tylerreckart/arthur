@@ -229,7 +229,11 @@ int main() {
         "dev-no-context", "tell me a joke", sink_fp);
     CHECK(unrelated.ok);
     CHECK(!unrelated.used_fast_path);
-    CHECK(arbiter_fp->last_message == "tell me a joke");
+    CHECK(arbiter_fp->last_message.find("VOICE CONTEXT") != std::string::npos);
+    CHECK(arbiter_fp->last_message.find(
+              "Previous user request: what time is it") != std::string::npos);
+    CHECK(arbiter_fp->last_message.find(
+              "[CURRENT USER REQUEST]\ntell me a joke") != std::string::npos);
     std::filesystem::remove(db_fp);
   }
 
@@ -867,7 +871,9 @@ int main() {
         "dev-joke", "tell me a joke", sink_repair);
     CHECK(joke.ok);
     CHECK(!joke.used_fast_path);
-    CHECK(arbiter_repair->last_message == "tell me a joke");
+    CHECK(arbiter_repair->last_message.find("VOICE CONTEXT") != std::string::npos);
+    CHECK(arbiter_repair->last_message.find(
+              "[CURRENT USER REQUEST]\ntell me a joke") != std::string::npos);
 
     intercom::DeviceSession failed;
     failed.device_id = "dev-failed";
@@ -1289,7 +1295,9 @@ int main() {
         "dev-card", "tell me a joke", sink_card);
     CHECK(joke.ok);
     CHECK(!joke.used_fast_path);
-    CHECK(arbiter_card->last_message == "tell me a joke");
+    CHECK(arbiter_card->last_message.find("VOICE CONTEXT") != std::string::npos);
+    CHECK(arbiter_card->last_message.find(
+              "[CURRENT USER REQUEST]\ntell me a joke") != std::string::npos);
     std::filesystem::remove(db_card);
   }
 
@@ -1413,8 +1421,128 @@ int main() {
         "dev-deep", "tell me a joke", sink_deep);
     CHECK(aside.ok);
     CHECK(!aside.used_fast_path);
-    CHECK(arbiter_deep->last_message == "tell me a joke");
+    CHECK(arbiter_deep->last_message.find(
+              "[CURRENT USER REQUEST]\ntell me a joke") != std::string::npos);
     std::filesystem::remove(db_deep);
+  }
+
+  {
+    auto tts_led = std::make_shared<RecordingTts>();
+    auto arbiter_led = std::make_shared<StreamingArbiter>(tts_led);
+    auto stt_led = std::make_shared<DummyStt>();
+    const auto db_led =
+        std::filesystem::temp_directory_path() / "intercom_led_compound.db";
+    std::filesystem::remove(db_led);
+    auto sessions_led = std::make_shared<intercom::SessionStore>(db_led.string());
+    CHECK(sessions_led->open(&err));
+    intercom::Config cfg_led;
+    cfg_led.fast_path = true;
+    cfg_led.filler.enabled = false;
+    intercom::TurnPipeline pipe_led(cfg_led, stt_led, tts_led, arbiter_led, sessions_led,
+                                    nullptr);
+    CollectingSink sink_led;
+    const auto led = pipe_led.run_text_utterance(
+        "dev-led", "what time is it and tell me a joke", sink_led);
+    CHECK(led.ok);
+    CHECK(!led.used_fast_path);
+    CHECK(arbiter_led->last_message.find("VOICE CONTEXT") != std::string::npos);
+    CHECK(arbiter_led->last_message.find(
+              "[CURRENT USER REQUEST]\ntell me a joke") != std::string::npos);
+    const auto led_said = tts_led->snapshot();
+    CHECK(!led_said.empty());
+    if (!led_said.empty()) CHECK(led_said.front().find("It's ") == 0);
+    std::filesystem::remove(db_led);
+  }
+
+  {
+    class IdleArbiter : public intercom::ArbiterClient {
+     public:
+      IdleArbiter() : ArbiterClient("http://127.0.0.1:9", "", "arthur") {}
+      std::optional<std::int64_t> create_conversation(const std::string&,
+                                                      std::string*) const override {
+        return 42;
+      }
+      bool send_message(std::int64_t, const std::string&, const std::string&,
+                        intercom::ArbiterStreamCallbacks, std::atomic<bool>* cancel,
+                        std::string* err) const override {
+        while (cancel && !cancel->load()) {
+          std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+        if (err) *err = "canceled";
+        return false;
+      }
+    };
+    auto tts_idle = std::make_shared<RecordingTts>();
+    auto arbiter_idle = std::make_shared<IdleArbiter>();
+    auto stt_idle = std::make_shared<DummyStt>();
+    const auto db_idle =
+        std::filesystem::temp_directory_path() / "intercom_idle_turn.db";
+    std::filesystem::remove(db_idle);
+    auto sessions_idle = std::make_shared<intercom::SessionStore>(db_idle.string());
+    CHECK(sessions_idle->open(&err));
+    intercom::Config cfg_idle;
+    cfg_idle.fast_path = false;
+    cfg_idle.filler.enabled = false;
+    cfg_idle.arbiter_first_byte_ms = 200;
+    intercom::TurnPipeline pipe_idle(cfg_idle, stt_idle, tts_idle, arbiter_idle,
+                                     sessions_idle, nullptr);
+    CollectingSink sink_idle;
+    const auto idle = pipe_idle.run_text_utterance("dev-idle", "look this up", sink_idle);
+    CHECK(!idle.ok);
+    CHECK(idle.error == "arbiter idle");
+    const auto idle_said = tts_idle->snapshot();
+    CHECK(!idle_said.empty());
+    if (!idle_said.empty()) {
+      CHECK(idle_said.back() == "That's not coming through.");
+    }
+    const auto idle_session = sessions_idle->get("dev-idle");
+    CHECK(idle_session.has_value());
+    if (idle_session) {
+      CHECK(idle_session->last_spoken == "That's not coming through.");
+    }
+    std::filesystem::remove(db_idle);
+  }
+
+  {
+    class AsideArbiter : public intercom::ArbiterClient {
+     public:
+      AsideArbiter() : ArbiterClient("http://127.0.0.1:9", "", "arthur") {}
+      std::optional<std::int64_t> create_conversation(const std::string&,
+                                                      std::string*) const override {
+        return 42;
+      }
+      bool send_message(std::int64_t, const std::string&, const std::string&,
+                        intercom::ArbiterStreamCallbacks cbs, std::atomic<bool>*,
+                        std::string*) const override {
+        if (cbs.on_text_delta) cbs.on_text_delta("Hello. ");
+        if (cbs.on_text_delta) cbs.on_text_delta("There.");
+        if (cbs.on_done) cbs.on_done(true, "Hello. There. Plus a written aside.", "");
+        return true;
+      }
+    };
+    auto tts_said = std::make_shared<RecordingTts>();
+    auto arbiter_said = std::make_shared<AsideArbiter>();
+    auto stt_said = std::make_shared<DummyStt>();
+    const auto db_said =
+        std::filesystem::temp_directory_path() / "intercom_spoken_answer.db";
+    std::filesystem::remove(db_said);
+    auto sessions_said = std::make_shared<intercom::SessionStore>(db_said.string());
+    CHECK(sessions_said->open(&err));
+    intercom::Config cfg_said;
+    cfg_said.fast_path = false;
+    cfg_said.filler.enabled = false;
+    intercom::TurnPipeline pipe_said(cfg_said, stt_said, tts_said, arbiter_said,
+                                     sessions_said, nullptr);
+    CollectingSink sink_said;
+    const auto said = pipe_said.run_text_utterance("dev-said", "hello", sink_said);
+    CHECK(said.ok);
+    const auto saved = sessions_said->get("dev-said");
+    CHECK(saved.has_value());
+    if (saved) {
+      CHECK(saved->last_spoken.find("Hello") != std::string::npos);
+      CHECK(saved->last_spoken.find("aside") == std::string::npos);
+    }
+    std::filesystem::remove(db_said);
   }
 
   if (g_fails != 0) {

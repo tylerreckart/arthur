@@ -311,20 +311,35 @@ bool is_deterministic_clause(const Config& config, const std::string& clause) {
   return false;
 }
 
-std::vector<std::string> local_compound_clauses(const Config& config,
-                                                std::string_view transcript) {
-  if (!config.fast_path) return {};
-  const auto parts = split_compound(fold_phatic(transcript));
-  if (parts.empty()) return {};
+struct CompoundPlan {
+  // Leading clauses that can be answered locally. Empty when the utterance
+  // is not a compound, or when the first clause is not local.
+  std::vector<std::string> leading;
+  // Folded text of the first non-local clause and everything after it.
+  std::string remainder;
+  bool all_local = false;
+};
 
-  std::vector<std::string> resolved;
+CompoundPlan plan_compound(const Config& config, std::string_view transcript) {
+  CompoundPlan plan;
+  if (!config.fast_path) return plan;
+  const auto parts = split_compound(fold_phatic(transcript));
+  if (parts.empty()) return plan;
+
   std::string previous;
   bool all_same_briefing = true;
   std::optional<BriefingKind> briefing_kind;
-  for (const auto& part : parts) {
+  for (std::size_t i = 0; i < parts.size(); ++i) {
     const std::string clause =
-        inherit_light_target(expand_clause_shorthand(part), previous);
-    if (!is_deterministic_clause(config, clause)) return {};
+        inherit_light_target(expand_clause_shorthand(parts[i]), previous);
+    if (!is_deterministic_clause(config, clause)) {
+      if (plan.leading.empty()) return {};
+      for (std::size_t j = i; j < parts.size(); ++j) {
+        if (!plan.remainder.empty()) plan.remainder += " and ";
+        plan.remainder += parts[j];
+      }
+      return plan;
+    }
     if (auto briefing = parse_briefing_intent(clause);
         briefing && briefing->confidence == BriefingConfidence::High) {
       if (!briefing_kind) {
@@ -335,12 +350,13 @@ std::vector<std::string> local_compound_clauses(const Config& config,
     } else {
       all_same_briefing = false;
     }
-    resolved.push_back(clause);
+    plan.leading.push_back(clause);
     previous = clause;
   }
   // "bitcoin and ethereum" is one market request, not two lookups.
   if (all_same_briefing) return {};
-  return resolved;
+  plan.all_local = true;
+  return plan;
 }
 
 bool take_word(std::string* text, std::string_view word) {
@@ -1408,6 +1424,7 @@ bool TurnPipeline::cancel_turn(const std::string& turn_id, std::string* err) {
     return false;
   }
   h->cancel.store(true);
+  if (stt_) stt_->abandon(&h->cancel);
   std::string rid;
   {
     std::lock_guard<std::mutex> lk(h->mu);
@@ -1425,7 +1442,8 @@ TurnResult TurnPipeline::run_utterance(const std::string& device_id,
                                        int channels,
                                        AudioSink& sink,
                                        std::string turn_id,
-                                       ClientContext client_context) {
+                                       ClientContext client_context,
+                                       std::string known_transcript) {
   if (turn_id.empty()) turn_id = make_turn_id();
   // Register before one-shot STT so an accepted turn can be cancelled while
   // Whisper is still transcribing it.
@@ -1433,12 +1451,17 @@ TurnResult TurnPipeline::run_utterance(const std::string& device_id,
   auto handle = find_turn(turn_id);
 
   std::string err;
-  const auto stt_t0 = std::chrono::steady_clock::now();
-  const std::string transcript = stt_->transcribe(pcm, sample_rate, channels, &err);
-  const int stt_ms = static_cast<int>(
-      std::chrono::duration_cast<std::chrono::milliseconds>(
-          std::chrono::steady_clock::now() - stt_t0)
-          .count());
+  std::string transcript = trim(known_transcript);
+  int stt_ms = 0;
+  if (transcript.empty()) {
+    const auto stt_t0 = std::chrono::steady_clock::now();
+    transcript = stt_->transcribe_until(pcm, sample_rate, channels, &err,
+                                        handle ? &handle->cancel : nullptr);
+    stt_ms = static_cast<int>(
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - stt_t0)
+            .count());
+  }
   if (transcript.empty()) {
     TurnResult result;
     result.turn_id = std::move(turn_id);
@@ -1554,6 +1577,9 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
   }
 
   std::string err;
+  // Sentences that actually played. Fillers are not included. A cancel keeps
+  // this instead of dropping the turn.
+  std::string spoken_answer;
   auto speak = [&](const std::string& text, bool continuation = false) -> bool {
     // A latency flush is not a sentence boundary. Preserve continuation
     // prosody instead of letting to_speakable() turn the fragment into a
@@ -1569,6 +1595,10 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
     }
     const std::string spoken = to_speakable(delivery_text);
     if (spoken.empty()) return true;
+    if (pending_kind == "answer" || pending_kind == "fast") {
+      if (!spoken_answer.empty()) spoken_answer.push_back(' ');
+      spoken_answer += spoken;
+    }
     sink.event("said", spoken);
     const auto t0 = std::chrono::steady_clock::now();
     const bool ok = tts_->synthesize(
@@ -1820,9 +1850,11 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
     return finish(result);
   }
 
-  if (const auto clauses = local_compound_clauses(config_, routing_transcript);
-      clauses.size() >= 2) {
-    result.used_fast_path = true;
+  std::string peeled_remainder;
+  DeviceSession peeled_local;
+  const auto compound = plan_compound(config_, routing_transcript);
+  if (!compound.leading.empty() &&
+      (compound.all_local || !compound.remainder.empty())) {
     path_name = "fast";
     pending_kind = "fast";
     if (auto existing = sessions_->get(device_id)) {
@@ -1832,31 +1864,44 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
     std::string joined_kind;
     std::string saved_kind;
     std::string saved_request;
+    std::string handoff = compound.remainder;
     bool arm_timer = false;
-    for (const auto& clause : clauses) {
+    bool spoke_local = false;
+    for (const auto& clause : compound.leading) {
       if (handle->cancel.load()) {
         result.error = "canceled";
+        if (!spoken_answer.empty() && result.conversation_id > 0) {
+          DeviceSession s;
+          s.device_id = device_id;
+          s.conversation_id = result.conversation_id;
+          s.last_turn_id = result.turn_id;
+          s.last_user = result.transcript;
+          s.last_spoken = spoken_answer;
+          s.updated_at = now_unix();
+          keep_session(s);
+        }
         return finish(result);
       }
       auto handled = fast_path_.try_handle(clause);
-      FastPathResult fp = handled
-                              ? *handled
-                              : FastPathResult{"I couldn't do that, sir.", "failed"};
-      if (!handled) fp.context_valid = false;
-      if (!speak(fp.reply)) {
+      if (!handled) {
+        handoff = handoff.empty() ? clause : clause + " and " + handoff;
+        break;
+      }
+      if (!speak(handled->reply)) {
         result.error = err.empty() ? "tts failed" : err;
         return finish(result);
       }
-      if (fp.surface.is_object()) {
-        remember_surface(fp.surface);
-        sink.event("surface", surface_event_body(result.turn_id, fp.surface).dump());
+      spoke_local = true;
+      if (handled->surface.is_object()) {
+        remember_surface(handled->surface);
+        sink.event("surface", surface_event_body(result.turn_id, handled->surface).dump());
       }
-      if (!joined_reply.empty() && !fp.reply.empty()) joined_reply.push_back(' ');
-      joined_reply += fp.reply;
+      if (!joined_reply.empty() && !handled->reply.empty()) joined_reply.push_back(' ');
+      joined_reply += handled->reply;
       if (!joined_kind.empty()) joined_kind.push_back('+');
-      joined_kind += fp.kind;
-      if (fp.context_valid) {
-        saved_kind = fp.kind;
+      joined_kind += handled->kind;
+      if (handled->context_valid) {
+        saved_kind = handled->kind;
         saved_request = clause;
       }
       if (auto intent = parse_home_intent(clause);
@@ -1865,36 +1910,47 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
         arm_timer = true;
       }
     }
-    result.fast_path_kind = joined_kind;
-    if (result.conversation_id <= 0) {
-      std::string conv_err;
-      result.conversation_id = ensure_conversation(device_id, &conv_err);
+    if (handoff.empty()) {
+      result.used_fast_path = true;
+      result.fast_path_kind = joined_kind;
       if (result.conversation_id <= 0) {
-        std::cerr << "intercom fast-path conversation: "
-                  << (conv_err.empty() ? "create failed" : conv_err) << std::endl;
+        std::string conv_err;
+        result.conversation_id = ensure_conversation(device_id, &conv_err);
+        if (result.conversation_id <= 0) {
+          std::cerr << "intercom fast-path conversation: "
+                    << (conv_err.empty() ? "create failed" : conv_err) << std::endl;
+        }
       }
-    }
-    result.ok = true;
-    if (result.conversation_id > 0) {
-      DeviceSession s;
-      s.device_id = device_id;
-      s.conversation_id = result.conversation_id;
-      s.last_turn_id = result.turn_id;
-      s.last_user = result.transcript;
-      s.last_spoken = joined_reply;
-      s.last_fast_path_kind = saved_kind;
-      s.last_fast_path_request = saved_request;
-      s.last_card = carried_card;
-      if (arm_timer) {
-        s.pending_intent = "timer_duration";
-        s.pending_at = now_unix();
+      result.ok = true;
+      if (result.conversation_id > 0) {
+        DeviceSession s;
+        s.device_id = device_id;
+        s.conversation_id = result.conversation_id;
+        s.last_turn_id = result.turn_id;
+        s.last_user = result.transcript;
+        s.last_spoken = joined_reply;
+        s.last_fast_path_kind = saved_kind;
+        s.last_fast_path_request = saved_request;
+        s.last_card = carried_card;
+        if (arm_timer) {
+          s.pending_intent = "timer_duration";
+          s.pending_at = now_unix();
+        }
+        s.updated_at = now_unix();
+        keep_session(s);
       }
-      s.updated_at = now_unix();
-      keep_session(s);
+      return finish(result);
     }
-    return finish(result);
+    if (spoke_local) {
+      peeled_remainder = handoff;
+      peeled_local.last_user = result.transcript;
+      peeled_local.last_spoken = joined_reply;
+      peeled_local.last_fast_path_kind =
+          saved_kind.empty() ? joined_kind : saved_kind;
+    }
   }
 
+  if (peeled_remainder.empty()) {
   if (auto fp = fast_path_.try_handle(routing_transcript)) {
     result.used_fast_path = true;
     result.fast_path_kind = fp->kind;
@@ -1943,9 +1999,12 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
     }
     return finish(result);
   }
+  }
 
   std::string arbiter_message = routing_transcript;
-  if (!card_note.empty()) {
+  if (!peeled_remainder.empty()) {
+    arbiter_message = with_fast_path_context(peeled_local, peeled_remainder);
+  } else if (!card_note.empty()) {
     arbiter_message = card_note;
   } else if (prior_session &&
       (repair.kind == RepairKind::Rewrite || repair.kind == RepairKind::Note)) {
@@ -1955,8 +2014,9 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
     arbiter_message = with_correction_note(
         *prior_session, current, repair.kind == RepairKind::Rewrite);
   } else if (prior_session && bridges_fast_path_kind(prior_session->last_fast_path_kind) &&
-      !prior_session->last_user.empty() && !prior_session->last_spoken.empty() &&
-      is_contextual_followup(result.transcript)) {
+      !prior_session->last_user.empty() && !prior_session->last_spoken.empty()) {
+    // The local answer never entered the Arbiter thread. Attach it on the
+    // next turn whether or not the new request looks like a follow-up.
     arbiter_message = with_fast_path_context(*prior_session, result.transcript);
   }
 
@@ -2174,8 +2234,24 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
     return ok;
   };
 
+  const auto arbiter_wait_started = std::chrono::steady_clock::now();
+  bool idle_cutoff = false;
   while (!arb_state.done.load()) {
     if (handle->cancel.load()) break;
+
+    if (!arb_state.got_first_delta.load() && !arb_state.saw_tool.load() &&
+        config_.arbiter_first_byte_ms > 0 &&
+        std::chrono::steady_clock::now() - arbiter_wait_started >=
+            std::chrono::milliseconds(config_.arbiter_first_byte_ms)) {
+      idle_cutoff = true;
+      handle->cancel.store(true);
+      result.error = "arbiter idle";
+      pending_kind = "answer";
+      if (!speak("That's not coming through.")) {
+        result.error = err.empty() ? "tts failed" : err;
+      }
+      break;
+    }
 
     if (arb_state.got_first_delta.load()) {
       if (!drain_and_speak(false)) {
@@ -2268,8 +2344,36 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
 
   arbiter_future.get();
 
+  if (idle_cutoff) {
+    result.ok = false;
+    if (result.error.empty()) result.error = "arbiter idle";
+    if (result.conversation_id > 0 && !spoken_answer.empty()) {
+      DeviceSession s;
+      s.device_id = device_id;
+      s.conversation_id = result.conversation_id;
+      s.last_turn_id = result.turn_id;
+      s.last_user = result.transcript;
+      s.last_spoken = spoken_answer;
+      s.last_card = carried_card;
+      s.updated_at = now_unix();
+      keep_session(s);
+    }
+    return finish(result);
+  }
+
   if (handle->cancel.load()) {
     result.error = "canceled";
+    if (result.conversation_id > 0 && !spoken_answer.empty()) {
+      DeviceSession s;
+      s.device_id = device_id;
+      s.conversation_id = result.conversation_id;
+      s.last_turn_id = result.turn_id;
+      s.last_user = result.transcript;
+      s.last_spoken = spoken_answer;
+      s.last_card = carried_card;
+      s.updated_at = now_unix();
+      keep_session(s);
+    }
     return finish(result);
   }
 
@@ -2298,7 +2402,7 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
   s.conversation_id = conv;
   s.last_turn_id = result.turn_id;
   s.last_user = result.transcript;
-  s.last_spoken = arb_state.full_content;
+  s.last_spoken = spoken_answer.empty() ? arb_state.full_content : spoken_answer;
   s.last_card = carried_card;
   if (!card_follow_kind.empty()) {
     s.last_fast_path_kind = card_follow_kind;
