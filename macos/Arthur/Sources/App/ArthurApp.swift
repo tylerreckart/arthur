@@ -28,6 +28,7 @@ struct ArthurApp: App {
         Divider()
         Button("Settings…") { model.settingsOpen = true }
           .keyboardShortcut(",", modifiers: [.command])
+        Button("Sub Agents…") { model.subAgentsOpen = true }
         Button("Ask Arthur") { model.focusComposer() }
           .keyboardShortcut("l", modifiers: [.command])
         Toggle("Quiet Text Mode", isOn: $model.quietTextMode)

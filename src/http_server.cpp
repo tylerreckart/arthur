@@ -121,6 +121,42 @@ std::string desk_query(const httplib::Request& req, bool* ok) {
   return query;
 }
 
+// Reject a specialist write whose id is missing, reserved, or not the path id.
+// Returns true when `res` has already been filled.
+bool subagent_write_rejected(const httplib::Request& req, httplib::Response& res,
+                             const std::string& path_id) {
+  nlohmann::json body;
+  try {
+    body = nlohmann::json::parse(req.body.empty() ? "{}" : req.body);
+  } catch (...) {
+    res.status = 400;
+    res.set_content(R"({"error":"invalid json"})", "application/json");
+    return true;
+  }
+  const nlohmann::json* def = &body;
+  if (body.contains("agent_def") && body["agent_def"].is_object()) def = &body["agent_def"];
+  const bool has_id = def->contains("id") && (*def)["id"].is_string();
+  if (!path_id.empty()) {
+    if (!desk_subagent_writable(path_id)) {
+      res.status = 400;
+      res.set_content(R"({"error":"that specialist stays with Arthur"})", "application/json");
+      return true;
+    }
+    if (has_id && (*def)["id"].get<std::string>() != path_id) {
+      res.status = 400;
+      res.set_content(R"({"error":"id does not match"})", "application/json");
+      return true;
+    }
+    return false;
+  }
+  if (!has_id || !desk_subagent_writable((*def)["id"].get<std::string>())) {
+    res.status = 400;
+    res.set_content(R"({"error":"id is reserved or invalid"})", "application/json");
+    return true;
+  }
+  return false;
+}
+
 void proxy_desk(const ServerDeps& deps, const httplib::Request& req, httplib::Response& res,
                 const std::string& method, const std::string& path) {
   if (!device_authorized(deps, req)) {
@@ -594,6 +630,38 @@ void run_http_server(ServerDeps deps) {
             [&](const httplib::Request& req, httplib::Response& res) {
               proxy_desk(deps, req, res, "PATCH", "/v1/todos/" + req.matches[1].str());
             });
+
+  svr.Get("/v1/desk/agents", [&](const httplib::Request& req, httplib::Response& res) {
+    proxy_desk(deps, req, res, "GET", "/v1/agents");
+  });
+  svr.Get(R"(/v1/desk/agents/([A-Za-z0-9_-]{1,64}))",
+          [&](const httplib::Request& req, httplib::Response& res) {
+            proxy_desk(deps, req, res, "GET", "/v1/agents/" + req.matches[1].str());
+          });
+  svr.Post("/v1/desk/agents", [&](const httplib::Request& req, httplib::Response& res) {
+    if (subagent_write_rejected(req, res, "")) return;
+    proxy_desk(deps, req, res, "POST", "/v1/agents");
+  });
+  svr.Patch(R"(/v1/desk/agents/([A-Za-z0-9_-]{1,64}))",
+            [&](const httplib::Request& req, httplib::Response& res) {
+              const auto id = req.matches[1].str();
+              if (subagent_write_rejected(req, res, id)) return;
+              proxy_desk(deps, req, res, "PATCH", "/v1/agents/" + id);
+            });
+  svr.Delete(R"(/v1/desk/agents/([A-Za-z0-9_-]{1,64}))",
+             [&](const httplib::Request& req, httplib::Response& res) {
+               const auto id = req.matches[1].str();
+               if (!desk_subagent_writable(id)) {
+                 res.status = 400;
+                 res.set_content(R"({"error":"that specialist stays with Arthur"})",
+                                 "application/json");
+                 return;
+               }
+               proxy_desk(deps, req, res, "DELETE", "/v1/agents/" + id);
+             });
+  svr.Get("/v1/desk/models", [&](const httplib::Request& req, httplib::Response& res) {
+    proxy_desk(deps, req, res, "GET", "/v1/models");
+  });
 
   std::cout << "intercom listening on http://" << deps.config.listen_host << ":"
             << deps.config.listen_port << std::endl;
