@@ -12,7 +12,7 @@ struct SettingsView: View {
     NavigationStack(path: $settingsPath) {
       Form {
         Section {
-          Text("Switches, pickers, and voice enrollment apply right away. Done saves MCP servers and reconnects.")
+          Text("Switches and pickers apply right away. Done saves MCP servers and reconnects.")
             .font(.caption).foregroundStyle(.secondary)
         }
         Section {
@@ -114,38 +114,6 @@ struct SettingsView: View {
         }
 
         Section {
-          if model.household.isEmpty {
-            Text("No one enrolled")
-              .foregroundStyle(.secondary)
-          }
-          ForEach(model.household) { person in
-            HStack {
-              VStack(alignment: .leading, spacing: 2) {
-                Text(person.name)
-                if !person.calendar.isEmpty {
-                  Text(person.calendar)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-              }
-              Spacer()
-              Text(person.phrases >= 3 ? "Voice ready" : "\(person.phrases) of 3")
-                .foregroundStyle(.secondary)
-              Button("Remove") { model.forgetPerson(person.id) }
-            }
-          }
-          Button("Enroll a household member…") { model.householdEnrollOpen = true }
-          if !model.householdStatus.isEmpty {
-            Text(model.householdStatus)
-              .foregroundStyle(.secondary)
-          }
-        } header: {
-          Text("Household")
-        } footer: {
-          Text("Three phrases teach a voice. He uses a name only when he is sure. He does not mix calendars or memories. Someone he does not recognize can still use the lights and the timers.")
-        }
-
-        Section {
           Picker("Calendar", selection: $model.calendarSharing) {
             ForEach(CalendarSharing.allCases, id: \.self) { choice in
               Text(choice.settingsLabel).tag(choice)
@@ -199,13 +167,9 @@ struct SettingsView: View {
           }
         }
       }
-      .sheet(isPresented: $model.householdEnrollOpen) {
-        HouseholdEnrollSheet().environment(model)
-      }
       .onAppear {
         model.loadMcpRegistry()
         model.refreshMicrophones()
-        model.loadHousehold()
       }
     }
     .frame(minWidth: 520, minHeight: 560)
@@ -285,61 +249,7 @@ struct SettingsView: View {
 }
 
 
-private struct HouseholdEnrollSheet: View {
-  @Environment(AppModel.self) private var model
-  @Environment(\.dismiss) private var dismiss
-  var body: some View {
-    @Bindable var model = model
-    VStack(alignment: .leading, spacing: 16) {
-      Text("Teach Arthur a voice").font(.title3.weight(.semibold))
-      Text("Say each phrase when asked. Wake word pauses while you record.")
-        .font(.callout).foregroundStyle(.secondary)
-      // 1-2-3 progress
-      HStack(spacing: 8) {
-        ForEach(0..<HouseholdRoster.phrases.count, id: \.self) { i in
-          VStack(spacing: 4) {
-            Circle().fill(i < model.teachPhrase || !model.teaching && !model.householdStatus.isEmpty && model.householdStatus.contains("enrolled") ? Color.white : Color.white.opacity(0.18))
-              .frame(width: 10, height: 10)
-            Text("\(i + 1)").font(.caption2).foregroundStyle(.secondary)
-          }
-          if i < HouseholdRoster.phrases.count - 1 { Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1) }
-        }
-      }
-      .accessibilityLabel(model.teaching ? "Phrase \(min(model.teachPhrase + 1, HouseholdRoster.phrases.count)) of \(HouseholdRoster.phrases.count)" : "Not recording")
-      if !model.teaching {
-        TextField("Name", text: $model.teachName)
-        TextField("Calendar title", text: $model.teachCalendar)
-      }
-      if model.teaching {
-        Text(HouseholdRoster.phrases[min(model.teachPhrase, HouseholdRoster.phrases.count - 1)])
-          .font(.callout).foregroundStyle(.primary)
-      }
-      if !model.householdStatus.isEmpty {
-        Text(model.householdStatus).font(.callout).foregroundStyle(.secondary)
-      }
-      HStack {
-        if model.teaching {
-          Button("Cancel enrollment") { model.cancelTeach() }
-        }
-        Spacer()
-        Button("Close") { if model.teaching { model.cancelTeach() }; dismiss() }
-        if !model.teaching {
-          Button(model.teaching ? "Listening…" : "Start — 3 phrases") { model.teachVoice() }
-            .disabled(model.teachName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            .font(.callout.weight(.semibold))
-        }
-      }
-    }
-    .padding(20).frame(width: 440)
-  }
-}
-
 #if DEBUG
-#Preview("Household · mid-enrollment") {
-  let m = AppModel.previewCanvas(); m.teaching = true; m.teachPhrase = 1; m.teachName = "Sam"
-  return HouseholdEnrollSheet().environment(m).frame(width: 480, height: 380)
-}
-
 #Preview("Settings") {
   SettingsView()
     .environment(AppModel.previewCanvas())

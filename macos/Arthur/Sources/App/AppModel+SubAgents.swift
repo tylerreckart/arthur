@@ -5,8 +5,8 @@ extension AppModel {
   func loadSubAgents() {
     subAgentLoadState = .loading
     Task {
-      let agents = await householdCall("/v1/desk/agents", method: "GET", body: nil)
-      let models = await householdCall("/v1/desk/models", method: "GET", body: nil)
+      let agents = await intercomCall("/v1/desk/agents", method: "GET", body: nil)
+      let models = await intercomCall("/v1/desk/models", method: "GET", body: nil)
       if let (data, code) = agents, code == 200 {
         subAgents = SubAgentLibrary.list(from: data)
         rememberSpecialistNames(subAgents)
@@ -32,7 +32,7 @@ extension AppModel {
     else { return "Could not save that specialist." }
     let path = existing == nil ? "/v1/desk/agents" : agentPath(id)
     let method = existing == nil ? "POST" : "PATCH"
-    guard let (data, code) = await householdCall(path, method: method, body: body) else {
+    guard let (data, code) = await intercomCall(path, method: method, body: body) else {
       return "Could not reach Arthur."
     }
     guard code == 200 || code == 201 else {
@@ -45,7 +45,7 @@ extension AppModel {
 
   func removeSubAgent(_ id: String) async -> String? {
     guard SubAgentLibrary.isWritableID(id) else { return "That specialist stays with Arthur." }
-    guard let (data, code) = await householdCall(agentPath(id), method: "DELETE", body: nil) else {
+    guard let (data, code) = await intercomCall(agentPath(id), method: "DELETE", body: nil) else {
       return "Could not reach Arthur."
     }
     guard code == 200 else {
@@ -58,7 +58,7 @@ extension AppModel {
 
   func refreshSpecialistNames() {
     Task {
-      guard let (data, code) = await householdCall("/v1/desk/agents", method: "GET", body: nil),
+      guard let (data, code) = await intercomCall("/v1/desk/agents", method: "GET", body: nil),
             code == 200
       else { return }
       rememberSpecialistNames(SubAgentLibrary.list(from: data))

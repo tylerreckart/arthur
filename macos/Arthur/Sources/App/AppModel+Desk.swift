@@ -15,14 +15,14 @@ extension AppModel {
       let path = query.isEmpty
         ? "/v1/desk/memory/entries?limit=50"
         : "/v1/desk/memory/entries?q=\(query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query)&limit=50"
-      if let (data, code) = await householdCall(path, method: "GET", body: nil), code == 200 {
+      if let (data, code) = await intercomCall(path, method: "GET", body: nil), code == 200 {
         memoryFacts = DeskLibrary.facts(from: data); anyOK = true
       } else { anyFail = true }
-      if let (data, code) = await householdCall("/v1/desk/schedules?status=active", method: "GET", body: nil),
+      if let (data, code) = await intercomCall("/v1/desk/schedules?status=active", method: "GET", body: nil),
          code == 200 {
         deskSchedules = DeskLibrary.schedules(from: data); anyOK = true
       } else { anyFail = true }
-      if let (data, code) = await householdCall("/v1/desk/todos", method: "GET", body: nil), code == 200 {
+      if let (data, code) = await intercomCall("/v1/desk/todos", method: "GET", body: nil), code == 200 {
         deskTodos = DeskLibrary.todos(from: data); anyOK = true
       } else { anyFail = true }
       deskLoadState = anyOK ? .loaded : .failed("Could not reach Arthur. Check the connection, then retry.")
@@ -139,7 +139,7 @@ extension AppModel {
       switch (resource, op) {
       case ("memory", "delete"):
         guard let fact = memoryFacts.first(where: { $0.id == id }) else { return }
-        guard let (_, code) = await householdCall(
+        guard let (_, code) = await intercomCall(
           "/v1/desk/memory/entries/\(id)", method: "DELETE", body: nil), code == 200
         else {
           deskStatus = "Could not remove that fact."
@@ -152,7 +152,7 @@ extension AppModel {
       case ("memory", "restore"):
         guard let fact = memoryUndo,
               let body = try? JSONSerialization.data(withJSONObject: DeskLibrary.restoreBody(fact)),
-              let (_, code) = await householdCall("/v1/desk/memory/entries", method: "POST", body: body),
+              let (_, code) = await intercomCall("/v1/desk/memory/entries", method: "POST", body: body),
               code == 200 || code == 201
         else {
           deskStatus = "Could not put that fact back."
@@ -167,7 +167,7 @@ extension AppModel {
           "content": call["content"]?.displayString ?? "",
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: body),
-              let (_, code) = await householdCall(
+              let (_, code) = await intercomCall(
                 "/v1/desk/memory/entries/\(id)", method: "PATCH", body: data),
               code == 200
         else {
@@ -184,19 +184,19 @@ extension AppModel {
           "agent": "arthur",
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: created),
-              let (_, code) = await householdCall("/v1/desk/schedules", method: "POST", body: data),
+              let (_, code) = await intercomCall("/v1/desk/schedules", method: "POST", body: data),
               code == 200 || code == 201
         else {
           deskStatus = "Could not reschedule that."
           return
         }
         let cancel = try? JSONSerialization.data(withJSONObject: ["status": "canceled"])
-        _ = await householdCall("/v1/desk/schedules/\(id)", method: "PATCH", body: cancel)
+        _ = await intercomCall("/v1/desk/schedules/\(id)", method: "PATCH", body: cancel)
         deskStatus = "Rescheduled."
         loadDesk()
       case ("schedule", "completed"), ("schedule", "canceled"):
         guard let data = try? JSONSerialization.data(withJSONObject: ["status": op]),
-              let (_, code) = await householdCall(
+              let (_, code) = await intercomCall(
                 "/v1/desk/schedules/\(id)", method: "PATCH", body: data),
               code == 200
         else {
@@ -207,7 +207,7 @@ extension AppModel {
         loadDesk()
       case ("todo", "completed"), ("todo", "canceled"):
         guard let data = try? JSONSerialization.data(withJSONObject: ["status": op]),
-              let (_, code) = await householdCall(
+              let (_, code) = await intercomCall(
                 "/v1/desk/todos/\(id)", method: "PATCH", body: data),
               code == 200
         else {

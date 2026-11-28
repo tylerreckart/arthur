@@ -241,7 +241,7 @@ class SocketAudioSink : public AudioSink {
       if (!spread) j["tool"] = value;
     } else if (t == "status") {
       j["phase"] = value;
-    } else if (t == "surface" || t == "approval" || t == "speaker") {
+    } else if (t == "surface" || t == "approval") {
       try {
         auto extra = nlohmann::json::parse(value.empty() ? "{}" : value);
         if (extra.is_object()) {

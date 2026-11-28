@@ -29,7 +29,7 @@ extension AppModel {
           id: old.id,
           turnId: old.turnId,
           surfaces: old.surfaces,
-          speakerName: old.speakerName.isEmpty ? pendingSpeaker : old.speakerName
+          speakerName: old.speakerName
         )
         persistTranscript()
       }
@@ -41,7 +41,7 @@ extension AppModel {
       return
     }
     let line = DiscussionLine(
-      fromYou: true, text: trimmed, id: hearingLineId, speakerName: pendingSpeaker)
+      fromYou: true, text: trimmed, id: hearingLineId)
     let index = VoiceTranscriptOrder.insertionIndex(
       count: discussion.count,
       isYou: { discussion[$0].fromYou },
@@ -53,7 +53,7 @@ extension AppModel {
       discussion.insert(line, at: index)
       persistTranscript()
     } else {
-      appendDiscussion(fromYou: true, text: trimmed, id: hearingLineId, speakerName: pendingSpeaker)
+      appendDiscussion(fromYou: true, text: trimmed, id: hearingLineId)
     }
     clearHearing()
   }
