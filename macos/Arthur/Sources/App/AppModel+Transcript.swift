@@ -346,6 +346,33 @@ extension AppModel {
     persistTranscript()
   }
 
+  /// Local MCP calls this off the main queue. The open thread is omitted.
+  nonisolated func recallConversations(action: String, query: String) -> String {
+    let answer = {
+      MainActor.assumeIsolated { self.recallConversationsOnMain(action: action, query: query) }
+    }
+    if Thread.isMainThread { return answer() }
+    return DispatchQueue.main.sync(execute: answer)
+  }
+
+  private func recallConversationsOnMain(action: String, query: String) -> String {
+    captureActiveLines()
+    let threads = conversations.map { item in
+      RecallThread(
+        id: item.id,
+        title: item.title,
+        updatedAt: item.updatedAt,
+        lines: item.lines.map { line in
+          RecallLine(fromYou: line.fromYou, speakerName: line.speakerName, text: line.text)
+        }
+      )
+    }
+    if action == "read" {
+      return ConversationRecall.read(in: threads, activeId: activeConversationId, query: query)
+    }
+    return ConversationRecall.search(in: threads, activeId: activeConversationId, query: query)
+  }
+
   func persistDraft() {
     guard !previewCanvas else { return }
     ConfigStore.saveDraft(draft)

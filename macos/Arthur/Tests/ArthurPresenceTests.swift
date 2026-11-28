@@ -94,6 +94,8 @@ final class ArthurPresenceTests: XCTestCase {
     let names = tools?.compactMap { $0["name"] as? String } ?? []
     XCTAssertTrue(names.contains("reminders.list"))
     XCTAssertTrue(names.contains("finder.search"))
+    XCTAssertTrue(names.contains("conversations.search"))
+    XCTAssertTrue(names.contains("conversations.read"))
     XCTAssertTrue(names.contains("finder.reveal"))
     XCTAssertTrue(names.contains("mail.draft"))
     XCTAssertTrue(names.contains("open.url"))
@@ -120,6 +122,33 @@ final class ArthurPresenceTests: XCTestCase {
     let draftText = ((draft?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
     XCTAssertEqual(draftText, "Pending approval. Nothing has changed.")
     XCTAssertEqual((draft?["result"] as? [String: Any])?["isError"] as? Bool, false)
+
+    let recalled = host.respond(to: [
+      "jsonrpc": "2.0", "id": 5, "method": "tools/call",
+      "params": ["name": "conversations.read", "arguments": ["title": "Kitchen"]],
+    ])
+    let recalledText = ((recalled?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
+    XCTAssertEqual(recalledText, ConversationRecall.unavailable)
+  }
+
+  func testConversationToolPrefersTheId() {
+    let host = LocalToolHost(
+      conversationsText: { action, query in "\(action) \(query)" },
+      calendarText: { _ in "unused" }
+    )
+    let read = host.respond(to: [
+      "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+      "params": ["name": "conversations.read", "arguments": ["id": "3F2504E0", "title": "Kitchen"]],
+    ])
+    let readText = ((read?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
+    XCTAssertEqual(readText, "read 3F2504E0")
+
+    let search = host.respond(to: [
+      "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+      "params": ["name": "conversations.search", "arguments": ["query": "porch light"]],
+    ])
+    let searchText = ((search?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
+    XCTAssertEqual(searchText, "search porch light")
   }
 
   func testReadsStayUnavailableUntilWired() {
