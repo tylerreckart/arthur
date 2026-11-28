@@ -208,7 +208,7 @@ struct ContentView: View {
               .onAppear { knownClusterIDs.insert(cluster.id) }
             }
             if showWorkTrail {
-              WorkTrail(line: model.work.line)
+              WorkTrail(line: model.workLine)
             }
             Color.clear.frame(height: 1).id(Self.bottomAnchor)
           }

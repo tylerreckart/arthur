@@ -272,7 +272,7 @@ extension AppModel {
     ActivityBuilder.jobs(
       pendingTitle: pendingWriteTitle, pendingSummary: pendingWriteSummary,
       pendingLabel: pendingWriteLabel,
-      isRunning: phase == .thinking || phase == .speaking, workLine: work.line,
+      isRunning: phase == .thinking || phase == .speaking, workLine: workLine,
       canCancel: canCancel, errorText: errorText,
       isOffline: phase == .disconnected || phase == .connecting,
       schedules: deskSchedules, todos: deskTodos,

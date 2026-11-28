@@ -2159,13 +2159,25 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
     arb_state.saw_tool.store(true);
     // agent/parallel finish when the clones return. The desk should
     // show the combine beat, not "still looking".
-    const char* shown =
-        (tool == "agent" || tool == "parallel") ? "synthesis" : tool.c_str();
-    sink.event("working", shown);
+    if (tool == "agent" || tool == "parallel") {
+      sink.event("working", working_event_value("synthesis", {}));
+    } else {
+      sink.event("working", tool);
+    }
   };
-  cbs.on_workers = [&](int open) {
+  cbs.on_child_tool = [&](const std::string& child_tool, const std::string& agent) {
     if (handle->cancel.load()) return;
-    sink.event("working", open > 1 ? "parallel" : open == 1 ? "delegate" : "synthesis");
+    std::vector<std::string> agents;
+    if (!agent.empty()) agents.push_back(agent);
+    sink.event("working", working_event_value(child_tool, agents));
+  };
+  cbs.on_workers = [&](const std::vector<std::string>& agents) {
+    if (handle->cancel.load()) return;
+    const char* phase = agents.size() > 1 ? "parallel" : agents.size() == 1 ? "delegate" : "synthesis";
+    const std::vector<std::string> named = phase == std::string("synthesis")
+                                                ? std::vector<std::string>{}
+                                                : agents;
+    sink.event("working", working_event_value(phase, named));
   };
   cbs.on_done = [&](bool ok, const std::string& content, const std::string& error) {
     arb_state.done_ok = ok;

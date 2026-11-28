@@ -224,7 +224,7 @@ context frame is used.
 | `{"type":"done","ok","error"}` | Terminal |
 | `{"type":"speak","kind","run_id","text"}` | Unsolicited speak-back (scheduled reminder) about to stream PCM. `text` is the spoken line when known. |
 | `{"type":"status","phase"}` | `thinking` while waiting on Arbiter (desk clients) |
-| `{"type":"working","tool"}` | Master tool, or a delegation beat. `delegate` is one child stream, `parallel` is two or more JIT clones still open, `synthesis` means they have closed and Arthur is combining the results. Other values are the master tool name. `→ delegating:` status lines are not spoken |
+| `{"type":"working","tool","agents?"}` | Master tool, or a delegation beat. `delegate` is one child stream, `parallel` is two or more still open, `synthesis` means they have closed and Arthur is combining the results. Other values are the tool name. `agents` lists the specialist ids still open, in the order their streams started. The same id can appear twice. An older client ignores `agents`. A plain `tool` string with no `agents` array is the same event as before. `→ delegating:` status lines are not spoken |
 | `{"type":"said","text"}` | Sentence about to be spoken (same text Kokoro hears) |
 | `{"type":"forming","text"}` | Unspoken answer prefix as tokens arrive, coalesced to about 60 Hz. Desk clients show it immediately; it is not paced to speech |
 | `{"type":"surface","turn_id","surface"}` | Versioned desk card for this turn. Voice-only devices ignore it. |

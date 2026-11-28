@@ -226,7 +226,19 @@ class SocketAudioSink : public AudioSink {
     nlohmann::json j = {{"type", type ? type : ""}};
     const std::string t = type ? type : "";
     if (t == "working") {
-      j["tool"] = value;
+      bool spread = false;
+      try {
+        auto extra = nlohmann::json::parse(value.empty() ? "null" : value);
+        if (extra.is_object()) {
+          for (auto it = extra.begin(); it != extra.end(); ++it) {
+            if (it.key() == "type") continue;
+            j[it.key()] = it.value();
+          }
+          spread = true;
+        }
+      } catch (...) {
+      }
+      if (!spread) j["tool"] = value;
     } else if (t == "status") {
       j["phase"] = value;
     } else if (t == "surface" || t == "approval" || t == "speaker") {

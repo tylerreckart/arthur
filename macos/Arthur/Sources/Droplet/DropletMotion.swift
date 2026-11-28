@@ -143,7 +143,7 @@ struct DropletContent: Equatable {
     }
 
     let card = (stage == .listening || stage == .thinking) ? nil : lastArthur?.surfaces.last
-    let workLine = model.work.line
+    let workLine = model.workLine
     let speak = model.speakLevel
     let hotkey = model.pttHotkey.display
     let handsFree = model.handsFree

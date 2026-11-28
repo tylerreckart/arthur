@@ -9,6 +9,7 @@ extension AppModel {
       let models = await householdCall("/v1/desk/models", method: "GET", body: nil)
       if let (data, code) = agents, code == 200 {
         subAgents = SubAgentLibrary.list(from: data)
+        rememberSpecialistNames(subAgents)
         subAgentLoadState = .loaded
       } else if let (data, _) = agents, let message = SubAgentLibrary.errorMessage(from: data) {
         subAgentLoadState = .failed(message)
@@ -53,6 +54,23 @@ extension AppModel {
     subAgentStatus = "Removed."
     loadSubAgents()
     return nil
+  }
+
+  func refreshSpecialistNames() {
+    Task {
+      guard let (data, code) = await householdCall("/v1/desk/agents", method: "GET", body: nil),
+            code == 200
+      else { return }
+      rememberSpecialistNames(SubAgentLibrary.list(from: data))
+    }
+  }
+
+  private func rememberSpecialistNames(_ agents: [SubAgent]) {
+    var map: [String: String] = [:]
+    for agent in agents where !agent.name.isEmpty {
+      map[agent.id] = agent.name
+    }
+    specialistNames = map
   }
 
   private func agentPath(_ id: String) -> String {
