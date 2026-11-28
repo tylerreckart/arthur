@@ -8,21 +8,14 @@ struct DeviceSession: Identifiable, Hashable {
   let lastTurnId: String
 }
 
-struct ClientConfig: Equatable {
-  var configPath: String
-  var host: String
-  var httpPort: Int
-  var wsPort: Int
-  var deviceToken: String
-  var deviceId: String
-  var sessionDb: String
-  var sampleRate: Int
-}
-
 enum ConfigStore {
   private static let configPathKey = "arthur.configPath"
   private static let deviceIdKey = "arthur.deviceId"
   private static let hostKey = "arthur.host"
+  private static let httpPortKey = "arthur.httpPort"
+  private static let wsPortKey = "arthur.wsPort"
+  private static let tlsKey = "arthur.tls"
+  private static let connectionOverrideKey = "arthur.connectionOverride"
   private static let soundOnKey = "arthur.soundOn"
   private static let pttKeyCodeKey = "arthur.pttKeyCode"
   private static let pttModifiersKey = "arthur.pttModifierFlags"
@@ -38,37 +31,63 @@ enum ConfigStore {
   static func load() -> ClientConfig {
     let path = resolvedConfigPath()
     let json = readJSON(path) ?? [:]
-    let token = json["device_token"] as? String ?? ""
-    let httpPort = intValue(json["listen_port"], 8090)
-    let wsPort = intValue(json["ws_listen_port"], 8093)
+    let jsonToken = json["device_token"] as? String ?? ""
     let sampleRate = intValue(json["sample_rate"], 24000)
     let sessionDb = expandHome(json["session_db"] as? String ?? "~/.intercom/sessions.db")
-    let sessions = loadSessions(dbPath: sessionDb)
-    let storedId = UserDefaults.standard.string(forKey: deviceIdKey) ?? ""
-    let deviceId = preferredDeviceId(stored: storedId, sessions: sessions)
-    let host = UserDefaults.standard.string(forKey: hostKey) ?? "127.0.0.1"
+    let deployed = IntercomDeployment.read(Bundle.main.infoDictionary ?? [:])
+    let resolved = IntercomDeployment.resolve(
+      deployed: deployed,
+      jsonToken: jsonToken,
+      override: connectionOverride()
+    )
     return ClientConfig(
       configPath: path,
-      host: host,
-      httpPort: httpPort,
-      wsPort: wsPort,
-      deviceToken: token,
-      deviceId: deviceId,
+      host: resolved.host,
+      httpPort: resolved.httpPort,
+      wsPort: resolved.wsPort,
+      tls: resolved.tls,
+      deviceToken: resolved.deviceToken,
+      deviceId: resolved.deviceId,
       sessionDb: sessionDb,
       sampleRate: sampleRate
     )
   }
 
-  static func saveDeviceId(_ id: String) {
-    UserDefaults.standard.set(id, forKey: deviceIdKey)
+  static func loadConnectionOverride() -> Bool {
+    #if DEBUG
+    return UserDefaults.standard.bool(forKey: connectionOverrideKey)
+    #else
+    return false
+    #endif
   }
 
-  static func saveHost(_ host: String) {
-    UserDefaults.standard.set(host, forKey: hostKey)
+  static func saveConnectionOverride(_ on: Bool) {
+    UserDefaults.standard.set(on, forKey: connectionOverrideKey)
   }
 
-  static func saveConfigPath(_ path: String) {
-    UserDefaults.standard.set(path, forKey: configPathKey)
+  static func saveOverriddenConnection(_ config: ClientConfig) {
+    let defaults = UserDefaults.standard
+    defaults.set(config.host, forKey: hostKey)
+    defaults.set(config.httpPort, forKey: httpPortKey)
+    defaults.set(config.wsPort, forKey: wsPortKey)
+    defaults.set(config.tls, forKey: tlsKey)
+    defaults.set(config.deviceId, forKey: deviceIdKey)
+  }
+
+  private static func connectionOverride() -> IntercomDeployment.Override? {
+    #if DEBUG
+    let defaults = UserDefaults.standard
+    guard defaults.bool(forKey: connectionOverrideKey) else { return nil }
+    return IntercomDeployment.Override(
+      host: defaults.string(forKey: hostKey) ?? "",
+      httpPort: defaults.object(forKey: httpPortKey) == nil ? 0 : defaults.integer(forKey: httpPortKey),
+      wsPort: defaults.object(forKey: wsPortKey) == nil ? 0 : defaults.integer(forKey: wsPortKey),
+      tls: defaults.bool(forKey: tlsKey),
+      deviceId: defaults.string(forKey: deviceIdKey) ?? ""
+    )
+    #else
+    return nil
+    #endif
   }
 
   static func loadSoundOn() -> Bool {
@@ -246,14 +265,6 @@ enum ConfigStore {
       out.append(DeviceSession(deviceId: id, conversationId: conv, lastTurnId: turn))
     }
     return out
-  }
-
-  private static func preferredDeviceId(stored: String, sessions: [DeviceSession]) -> String {
-    if !stored.isEmpty { return stored }
-    if let nano = sessions.first(where: { $0.deviceId.hasPrefix("nano-") }) {
-      return nano.deviceId
-    }
-    return sessions.first?.deviceId ?? "mac-arthur"
   }
 
   private static func resolvedConfigPath() -> String {

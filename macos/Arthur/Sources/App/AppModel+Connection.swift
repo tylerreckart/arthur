@@ -51,7 +51,7 @@ extension AppModel {
   }
 
   func pollHealth() {
-    guard let url = URL(string: "http://\(config.host):\(config.httpPort)/health") else { return }
+    guard let url = config.httpURL(path: "/health") else { return }
     var req = URLRequest(url: url)
     req.timeoutInterval = 2
     URLSession.shared.dataTask(with: req) { [weak self] data, resp, _ in
@@ -72,7 +72,7 @@ extension AppModel {
           self.arbiterReachable = false
           if self.phase == .disconnected {
             self.healthOK = false
-            self.healthDetail = "intercom not reachable on :\(self.config.httpPort)"
+            self.healthDetail = "intercom not reachable at \(self.config.httpAddress)"
           }
         }
         self.refreshSessionContinuity()

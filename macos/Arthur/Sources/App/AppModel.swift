@@ -38,6 +38,8 @@ private final class ReplyPaintCache {
 @Observable
 final class AppModel {
   var config: ClientConfig
+  /// Debug builds can point at another Intercom without editing the Xcode project.
+  var connectionOverride = false
   var sessions: [DeviceSession] = []
   var phase: ArthurPhase = .disconnected
   var healthOK = false
@@ -302,6 +304,7 @@ final class AppModel {
 
   init() {
     config = ConfigStore.load()
+    connectionOverride = ConfigStore.loadConnectionOverride()
     sessions = ConfigStore.loadSessions(dbPath: config.sessionDb)
     if let match = sessions.first(where: { $0.deviceId == config.deviceId }) {
       conversationId = match.conversationId

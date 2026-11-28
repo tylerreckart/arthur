@@ -21,4 +21,5 @@ firmware/nano-esp32/intercom-endpoint/secrets.h
 macos/Arthur/dist/
 macos/Arthur/build/
 macos/Arthur/Arthur.xcodeproj/xcuserdata/
+macos/Arthur/Config/Secrets.xcconfig
 *.xcuserstate
