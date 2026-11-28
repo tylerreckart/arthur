@@ -295,13 +295,10 @@ enum WorkState: Equatable {
     if let known = names[trimmed]?.trimmingCharacters(in: .whitespacesAndNewlines), !known.isEmpty {
       return known
     }
-    let pieces = trimmed.split { $0 == "-" || $0 == "_" }.compactMap { part -> String? in
-      let lower = part.lowercased()
-      guard let first = lower.first else { return nil }
-      return String(first).uppercased() + lower.dropFirst()
-    }
-    if pieces.isEmpty { return trimmed }
-    return pieces.joined(separator: " ")
+    let pieces = trimmed.split { $0 == "-" || $0 == "_" }.map { $0.lowercased() }
+    guard let first = pieces.first, let head = first.first else { return trimmed }
+    let lead = String(head).uppercased() + first.dropFirst()
+    return ([lead] + pieces.dropFirst()).joined(separator: " ")
   }
 
   private static func specialistLabels(_ ids: [String], names: [String: String]) -> [String] {
