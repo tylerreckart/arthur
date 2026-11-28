@@ -12,47 +12,60 @@ struct SettingsView: View {
     NavigationStack(path: $settingsPath) {
       Form {
         Section {
-          Text("Connection and device below apply when you tap Done. Switches, pickers, and voice enrollment further down apply right away.")
+          Text("Switches, pickers, and voice enrollment apply right away. Done saves MCP servers and reconnects.")
             .font(.caption).foregroundStyle(.secondary)
         }
-        Section("Connection") {
-          LabeledContent("Host") {
-            TextField("127.0.0.1", text: $model.config.host)
+        Section {
+          LabeledContent("Address") {
+            Text(model.config.httpAddress)
+              .font(.system(.body, design: .monospaced))
           }
-          LabeledContent("HTTP") {
-            TextField("8090", value: $model.config.httpPort, format: .number)
-              .frame(width: 80)
+          LabeledContent("Socket") {
+            Text(model.config.socketAddress)
+              .font(.system(.body, design: .monospaced))
           }
-          LabeledContent("WebSocket") {
-            TextField("8093", value: $model.config.wsPort, format: .number)
-              .frame(width: 80)
+          LabeledContent("Status") {
+            Text(connectionStatus)
+              .foregroundStyle(model.phase == .disconnected ? Color.primary : Color.secondary)
           }
-          LabeledContent("intercom.json") {
-            Text(model.config.configPath)
-              .font(.system(.caption, design: .monospaced))
-              .foregroundStyle(.secondary)
-              .lineLimit(2)
-              .truncationMode(.middle)
+          LabeledContent("Device") {
+            Text(model.config.deviceId)
           }
           LabeledContent("Token") {
-            Text(model.config.deviceToken.isEmpty ? "missing" : "loaded")
+            Text(model.config.deviceToken.isEmpty ? "missing" : "present")
               .foregroundStyle(model.config.deviceToken.isEmpty ? .red : .secondary)
           }
+        } header: {
+          Text("Connection")
+        } footer: {
+          Text("This Mac talks to the Intercom named in the Xcode project. Rebuild after changing the host, the ports, or the device id. A token in Secrets.xcconfig is used when that file sets one. Otherwise Arthur reads device_token from a local intercom.json. Set the device id to the hallway device if this Mac should share that conversation.")
         }
+        #if DEBUG
         Section {
-          Picker("Device", selection: $model.config.deviceId) {
-            ForEach(model.sessions) { session in
-              Text(session.deviceId).tag(session.deviceId)
+          Toggle("Override the Xcode project", isOn: overrideBinding)
+          if model.connectionOverride {
+            LabeledContent("Host") {
+              TextField("127.0.0.1", text: $model.config.host)
             }
-            if !model.sessions.contains(where: { $0.deviceId == model.config.deviceId }) {
-              Text(model.config.deviceId).tag(model.config.deviceId)
+            LabeledContent("HTTP") {
+              TextField("8090", value: $model.config.httpPort, format: .number)
+                .frame(width: 80)
+            }
+            LabeledContent("WebSocket") {
+              TextField("8093", value: $model.config.wsPort, format: .number)
+                .frame(width: 80)
+            }
+            Toggle("TLS", isOn: $model.config.tls)
+            LabeledContent("Device") {
+              TextField("mac-arthur", text: $model.config.deviceId)
             }
           }
         } header: {
-          Text("Shared memory")
+          Text("Debug")
         } footer: {
-          Text("The conversation you have open is this device’s memory. Pick the hallway device to share that memory with the wall button.")
+          Text("A Debug build can talk to another Intercom without a rebuild. Release and Remote ignore this and use the Xcode project.")
         }
+        #endif
 
         Section {
           LabeledContent("Access") {
@@ -175,7 +188,7 @@ struct SettingsView: View {
       .toolbar {
         if settingsPath.isEmpty {
           ToolbarItem(placement: .cancellationAction) {
-            Button("Reload") { model.reloadFromDisk() }
+            Button("Reconnect") { model.reloadConnection() }
           }
           ToolbarItem(placement: .confirmationAction) {
             Button("Done") {
@@ -197,6 +210,30 @@ struct SettingsView: View {
     }
     .frame(minWidth: 520, minHeight: 560)
   }
+
+  private var connectionStatus: String {
+    switch model.phase {
+    case .disconnected:
+      return model.healthDetail
+    case .connecting:
+      return "Connecting"
+    case .idle, .listening, .thinking, .speaking:
+      return "Connected"
+    }
+  }
+
+  #if DEBUG
+  private var overrideBinding: Binding<Bool> {
+    Binding(
+      get: { model.connectionOverride },
+      set: { on in
+        model.connectionOverride = on
+        guard !on else { return }
+        model.reloadConnection()
+      }
+    )
+  }
+  #endif
 
   private func mcpServer(for route: McpEditorRoute) -> McpServer? {
     guard case .edit(let name) = route else { return nil }

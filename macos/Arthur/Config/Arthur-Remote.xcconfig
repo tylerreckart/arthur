@@ -1,0 +1,8 @@
+#include "Arthur-Shared.xcconfig"
+
+// Public Intercom. Put the hostname and device token in Secrets.xcconfig.
+ARTHUR_INTERCOM_TLS = YES
+ARTHUR_INTERCOM_HTTP_PORT = 443
+ARTHUR_INTERCOM_WS_PORT = 443
+
+#include? "Secrets.xcconfig"

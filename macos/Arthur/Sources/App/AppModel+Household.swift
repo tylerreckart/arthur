@@ -110,7 +110,7 @@ extension AppModel {
   }
 
   func householdCall(_ path: String, method: String, body: Data?) async -> (Data, Int)? {
-    guard let url = URL(string: "http://\(config.host):\(config.httpPort)\(path)") else { return nil }
+    guard let url = config.httpURL(path: path) else { return nil }
     var request = URLRequest(url: url)
     request.httpMethod = method
     request.setValue("Bearer \(config.deviceToken)", forHTTPHeaderField: "Authorization")

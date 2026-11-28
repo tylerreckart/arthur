@@ -72,14 +72,20 @@ extension AppModel {
     guard !config.deviceToken.isEmpty else {
       wantsSocket = false
       become(.disconnected)
-      healthDetail = "missing device_token in intercom.json"
+      healthDetail = "missing device token"
+      if errorText.isEmpty { errorText = healthDetail }
+      return
+    }
+    guard let url = config.webSocketURL(token: config.deviceToken, deviceId: config.deviceId) else {
+      wantsSocket = false
+      become(.disconnected)
+      healthDetail = "invalid intercom address"
       if errorText.isEmpty { errorText = healthDetail }
       return
     }
     become(.connecting)
     client.connect(
-      host: config.host,
-      port: config.wsPort,
+      url: url,
       token: config.deviceToken,
       deviceId: config.deviceId
     )
@@ -87,33 +93,35 @@ extension AppModel {
   }
 
   func applySettings() {
+    persistMcpRegistry()
+    reloadConnection()
+  }
+
+  func reloadConnection() {
     persistTranscript()
-    ConfigStore.saveDeviceId(config.deviceId)
-    ConfigStore.saveHost(config.host)
-    ConfigStore.saveConfigPath(config.configPath)
+    applyConnection()
+    audio.interruptPlayback()
+    reconnect()
+  }
+
+  func applyConnection() {
+    let previous = transcriptDeviceId
+    #if DEBUG
+    ConfigStore.saveConnectionOverride(connectionOverride)
+    if connectionOverride {
+      ConfigStore.saveOverriddenConnection(config)
+    }
+    #endif
+    config = ConfigStore.load()
     sessions = ConfigStore.loadSessions(dbPath: config.sessionDb)
-    if config.deviceId != transcriptDeviceId {
-      persistLibrary(deviceId: transcriptDeviceId)
+    if config.deviceId != previous {
+      persistLibrary(deviceId: previous)
       transcriptDeviceId = config.deviceId
       loadLibrary(deviceId: transcriptDeviceId)
       lastSurface = nil
       lastPolledTurnId = ""
     }
     refreshSessionContinuity(initial: true)
-    persistMcpRegistry()
-    audio.interruptPlayback()
-    connect()
-  }
-
-  func reloadFromDisk() {
-    let keepId = config.deviceId
-    let keepHost = config.host
-    config = ConfigStore.load()
-    if !keepId.isEmpty { config.deviceId = keepId }
-    if !keepHost.isEmpty { config.host = keepHost }
-    sessions = ConfigStore.loadSessions(dbPath: config.sessionDb)
-    refreshSessionContinuity(initial: true)
-    loadMcpRegistry()
   }
 
   func loadMcpRegistry() {

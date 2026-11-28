@@ -420,8 +420,7 @@ extension AppModel {
   func sendTurnCancel() {
     client.sendCancel(
       turnId: turnId,
-      host: config.host,
-      httpPort: config.httpPort,
+      url: config.cancelURL(turnId: turnId),
       token: config.deviceToken,
       deviceId: config.deviceId
     )

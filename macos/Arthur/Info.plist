@@ -2,6 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ArthurIntercomHost</key>
+	<string>$(ARTHUR_INTERCOM_HOST)</string>
+	<key>ArthurIntercomHttpPort</key>
+	<string>$(ARTHUR_INTERCOM_HTTP_PORT)</string>
+	<key>ArthurIntercomWsPort</key>
+	<string>$(ARTHUR_INTERCOM_WS_PORT)</string>
+	<key>ArthurIntercomTLS</key>
+	<string>$(ARTHUR_INTERCOM_TLS)</string>
+	<key>ArthurDeviceId</key>
+	<string>$(ARTHUR_DEVICE_ID)</string>
+	<key>ArthurDeviceToken</key>
+	<string>$(ARTHUR_DEVICE_TOKEN)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

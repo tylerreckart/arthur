@@ -46,21 +46,8 @@ final class IntercomClient: NSObject, URLSessionWebSocketDelegate {
     return task != nil
   }
 
-  func connect(host: String, port: Int, token: String, deviceId: String) {
+  func connect(url: URL, token: String, deviceId: String) {
     disconnect()
-    var components = URLComponents()
-    components.scheme = "ws"
-    components.host = host
-    components.port = port
-    components.path = "/v1/stream"
-    components.queryItems = [
-      URLQueryItem(name: "token", value: token),
-      URLQueryItem(name: "device_id", value: deviceId),
-    ]
-    guard let url = components.url else {
-      emit(.error("invalid websocket url"))
-      return
-    }
     var request = URLRequest(url: url)
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     request.setValue(deviceId, forHTTPHeaderField: "X-Device-Id")
@@ -132,19 +119,12 @@ final class IntercomClient: NSObject, URLSessionWebSocketDelegate {
   func sendClearApproval() { sendJSON(["type": "clear_approval"]) }
   func sendCancel(
     turnId: String,
-    host: String,
-    httpPort: Int,
+    url: URL?,
     token: String,
     deviceId: String
   ) {
     sendCancel()
-    guard !turnId.isEmpty else { return }
-    var components = URLComponents()
-    components.scheme = "http"
-    components.host = host
-    components.port = httpPort
-    components.path = "/v1/turns/\(turnId)/cancel"
-    guard let url = components.url else { return }
+    guard !turnId.isEmpty, let url else { return }
     var request = URLRequest(url: url)
     request.httpMethod = "POST"
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

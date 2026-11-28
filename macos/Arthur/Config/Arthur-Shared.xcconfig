@@ -1,0 +1,10 @@
+// Connection for this copy of Arthur. Debug and Release include this file.
+// A Remote build starts here, then turns TLS on. Secrets.xcconfig, when
+// present, overrides any of these lines and is not committed.
+
+ARTHUR_INTERCOM_HOST = 127.0.0.1
+ARTHUR_INTERCOM_HTTP_PORT = 8090
+ARTHUR_INTERCOM_WS_PORT = 8093
+ARTHUR_INTERCOM_TLS = NO
+ARTHUR_DEVICE_ID = mac-arthur
+ARTHUR_DEVICE_TOKEN =
