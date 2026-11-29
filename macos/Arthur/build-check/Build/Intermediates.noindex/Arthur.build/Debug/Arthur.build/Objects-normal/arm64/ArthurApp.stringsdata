@@ -1,0 +1,80 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/App/ArthurApp.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Arthur",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 11
+        }
+      },
+      {
+        "comment": "",
+        "key": "Arthur",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 24
+        }
+      },
+      {
+        "comment": "",
+        "key": "New Conversation",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 25
+        }
+      },
+      {
+        "comment": "",
+        "key": "Settings…",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 29
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ask Arthur",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 31
+        }
+      },
+      {
+        "comment": "",
+        "key": "Quiet Text Mode",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 33
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mute Sound",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 35
+        }
+      },
+      {
+        "comment": "",
+        "key": "Unmute Sound",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 35
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ask Arthur",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 40
+        }
+      }
+    ]
+  },
+  "version": 1
+}

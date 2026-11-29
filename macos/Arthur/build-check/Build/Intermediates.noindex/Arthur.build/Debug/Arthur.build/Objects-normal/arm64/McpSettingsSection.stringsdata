@@ -1,0 +1,80 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpSettingsSection.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Remove %@?",
+        "location": {
+          "startingColumn": 7,
+          "startingLine": 45
+        }
+      },
+      {
+        "comment": "",
+        "key": "No MCP servers yet. Connect one by its URL, or add a local command.",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 16
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add Playwright",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 29
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connect a server",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 27
+        }
+      },
+      {
+        "comment": "",
+        "key": "MCP servers",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 34
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remove",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 51
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@, %@, %@, %@",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 105
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enabled",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 89
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remove",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 97
+        }
+      }
+    ]
+  },
+  "version": 1
+}

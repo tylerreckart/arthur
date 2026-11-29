@@ -1,0 +1,472 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Desk/SettingsView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Settings",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 171
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connection",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 18
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connection and device below apply when you tap Done. Switches, pickers, and voice enrollment further down apply right away.",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 15
+        }
+      },
+      {
+        "comment": "",
+        "key": "Host",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 19
+        }
+      },
+      {
+        "comment": "",
+        "key": "HTTP",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 22
+        }
+      },
+      {
+        "comment": "",
+        "key": "WebSocket",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 26
+        }
+      },
+      {
+        "comment": "",
+        "key": "intercom.json",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 30
+        }
+      },
+      {
+        "comment": "",
+        "key": "Token",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 37
+        }
+      },
+      {
+        "comment": "",
+        "key": "127.0.0.1",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 20
+        }
+      },
+      {
+        "comment": "",
+        "key": "8090",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 23
+        }
+      },
+      {
+        "comment": "",
+        "key": "8093",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 27
+        }
+      },
+      {
+        "comment": "",
+        "key": "missing",
+        "location": {
+          "startingColumn": 53,
+          "startingLine": 38
+        }
+      },
+      {
+        "comment": "",
+        "key": "loaded",
+        "location": {
+          "startingColumn": 65,
+          "startingLine": 38
+        }
+      },
+      {
+        "comment": "",
+        "key": "Device",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 43
+        }
+      },
+      {
+        "comment": "",
+        "key": "Shared memory",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 52
+        }
+      },
+      {
+        "comment": "",
+        "key": "The conversation you have open is this device’s memory. Pick the hallway device to share that memory with the wall button.",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 54
+        }
+      },
+      {
+        "comment": "",
+        "key": "Access",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 58
+        }
+      },
+      {
+        "comment": "",
+        "key": "Input",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 67
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allowed",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 59
+        }
+      },
+      {
+        "comment": "",
+        "key": "Off",
+        "location": {
+          "startingColumn": 49,
+          "startingLine": 59
+        }
+      },
+      {
+        "comment": "",
+        "key": "System default",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 68
+        }
+      },
+      {
+        "comment": "",
+        "key": "Unavailable",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 74
+        }
+      },
+      {
+        "comment": "",
+        "key": "Microphone",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 78
+        }
+      },
+      {
+        "comment": "",
+        "key": "Quiet text mode",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 84
+        }
+      },
+      {
+        "comment": "",
+        "key": "Typing",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 86
+        }
+      },
+      {
+        "comment": "",
+        "key": "When on, Space will not start push-to-talk. %@ and the menu-bar droplet still talk.",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 88
+        }
+      },
+      {
+        "comment": "",
+        "key": "Shortcut",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 92
+        }
+      },
+      {
+        "comment": "",
+        "key": "Push to talk",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 98
+        }
+      },
+      {
+        "comment": "",
+        "key": "No one enrolled",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 105
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enroll a household member…",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 124
+        }
+      },
+      {
+        "comment": "",
+        "key": "Voice ready",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 119
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld of 3",
+        "location": {
+          "startingColumn": 58,
+          "startingLine": 119
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remove",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 121
+        }
+      },
+      {
+        "comment": "",
+        "key": "Household",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 130
+        }
+      },
+      {
+        "comment": "",
+        "key": "Three phrases teach a voice. He uses a name only when he is sure. He does not mix calendars or memories. Someone he does not recognize can still use the lights and the timers.",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 132
+        }
+      },
+      {
+        "comment": "",
+        "key": "The microphone is muted.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 152
+        }
+      },
+      {
+        "comment": "",
+        "key": "Calendar",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 136
+        }
+      },
+      {
+        "comment": "",
+        "key": "App and selection",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 141
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allow Accessibility",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 143
+        }
+      },
+      {
+        "comment": "",
+        "key": "Look at the screen",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 145
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allow Screen Recording",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 147
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reminders, Finder, and Mail",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 149
+        }
+      },
+      {
+        "comment": "",
+        "key": "Wake word",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 150
+        }
+      },
+      {
+        "comment": "",
+        "key": "This Mac",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 156
+        }
+      },
+      {
+        "comment": "",
+        "key": "Today and tomorrow stay on this Mac. Arthur does not read the app in front of you or your reminders unless you turn that on. With Look at the screen on, he takes a screenshot when you ask him to look, and not otherwise. A file you drop is included with the next question. A change, a Mail draft, and opening something wait until you approve. He does not send mail. Wake word listens for “Arthur” and starts a hands-free turn. It stays off until you turn it on, and it stays quiet while the microphone is muted. Restart arbiter --api once after Arthur first writes these tools.",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 158
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reload",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 178
+        }
+      },
+      {
+        "comment": "",
+        "key": "Done",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 181
+        }
+      },
+      {
+        "comment": "",
+        "key": "Teach Arthur a voice",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 257
+        }
+      },
+      {
+        "comment": "",
+        "key": "Say each phrase when asked. Wake word pauses while you record.",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 258
+        }
+      },
+      {
+        "comment": "",
+        "key": "Phrase %lld of %lld",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 271
+        }
+      },
+      {
+        "comment": "",
+        "key": "Not recording",
+        "location": {
+          "startingColumn": 152,
+          "startingLine": 271
+        }
+      },
+      {
+        "comment": "",
+        "key": "Name",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 273
+        }
+      },
+      {
+        "comment": "",
+        "key": "Calendar title",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 274
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 266
+        }
+      },
+      {
+        "comment": "",
+        "key": "Cancel enrollment",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 285
+        }
+      },
+      {
+        "comment": "",
+        "key": "Close",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 288
+        }
+      },
+      {
+        "comment": "",
+        "key": "Listening…",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 290
+        }
+      },
+      {
+        "comment": "",
+        "key": "Start — 3 phrases",
+        "location": {
+          "startingColumn": 52,
+          "startingLine": 290
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,104 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Droplet/DropletCard.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "You said: %@",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 276
+        }
+      },
+      {
+        "comment": "",
+        "key": "Opens Activity",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 319
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld items need you. Most urgent: %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 331
+        }
+      },
+      {
+        "comment": "",
+        "key": "Opens Activity",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 332
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stop",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 336
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stop Arthur",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 340
+        }
+      },
+      {
+        "comment": "",
+        "key": "Open the conversation",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 255
+        }
+      },
+      {
+        "comment": "",
+        "key": "Open Arthur",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 256
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dismiss",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 266
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dismiss",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 267
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 323
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 436
+        }
+      }
+    ]
+  },
+  "version": 1
+}

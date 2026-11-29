@@ -1,0 +1,51 @@
+{
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/App/AppModel+Talk.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Talk.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Talk.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Talk.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Talk.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Talk.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/App/AppModel+Transcript.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Transcript.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Transcript.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Transcript.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Transcript.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/AppModel+Transcript.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/App/ArthurApp.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurApp.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurApp.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurApp.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurApp.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurApp.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/App/ConfigStore.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ConfigStore.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ConfigStore.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ConfigStore.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ConfigStore.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ConfigStore.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Calendar/CalendarAgenda.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarAgenda.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarAgenda.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarAgenda.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarAgenda.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarAgenda.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Calendar/CalendarDesk.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarDesk.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarDesk.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarDesk.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarDesk.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/CalendarDesk.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Chrome/ArthurMark.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMark.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMark.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMark.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMark.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMark.swiftdeps"
+  }
+}

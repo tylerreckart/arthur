@@ -275,7 +275,12 @@ enum ConfigStore {
     if let saved = UserDefaults.standard.string(forKey: configPathKey), FileManager.default.isReadableFile(atPath: saved) {
       return saved
     }
+    #if os(macOS)
     let home = FileManager.default.homeDirectoryForCurrentUser.path
+    #else
+    // On iOS, use the app's sandboxed Documents directory as a stand-in for a writable/readable base path
+    let home = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].path
+    #endif
     let candidates = [
       "\(home)/dev/intercom/intercom.json",
       FileManager.default.currentDirectoryPath + "/intercom.json",
@@ -301,7 +306,13 @@ enum ConfigStore {
 
   static func expandHome(_ path: String) -> String {
     if path.hasPrefix("~/") {
-      return FileManager.default.homeDirectoryForCurrentUser.path + String(path.dropFirst(1))
+#if os(macOS)
+      let homePath = FileManager.default.homeDirectoryForCurrentUser.path
+#else
+      // On iOS and other non-macOS platforms, use NSHomeDirectory() which returns the app sandbox root
+      let homePath = NSHomeDirectory()
+#endif
+      return homePath + String(path.dropFirst(1))
     }
     return path
   }

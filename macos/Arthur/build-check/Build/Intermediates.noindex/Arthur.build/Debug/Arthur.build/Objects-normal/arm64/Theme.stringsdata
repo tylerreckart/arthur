@@ -1,0 +1,16 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Chrome/Theme.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "State: %@",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 53
+        }
+      }
+    ]
+  },
+  "version": 1
+}

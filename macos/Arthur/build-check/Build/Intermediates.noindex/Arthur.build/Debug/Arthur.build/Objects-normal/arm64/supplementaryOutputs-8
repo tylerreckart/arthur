@@ -1,0 +1,51 @@
+{
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpTypes.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpTypes.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpTypes.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpTypes.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpTypes.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpTypes.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/SseMcpTransport.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SseMcpTransport.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SseMcpTransport.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SseMcpTransport.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SseMcpTransport.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SseMcpTransport.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/StdioMcpTransport.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/StdioMcpTransport.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/StdioMcpTransport.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/StdioMcpTransport.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/StdioMcpTransport.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/StdioMcpTransport.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/ArthurMarkdown.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMarkdown.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMarkdown.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMarkdown.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMarkdown.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ArthurMarkdown.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/ChatSurface.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurface.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurface.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurface.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurface.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurface.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/ChatSurfaceDecode.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurfaceDecode.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurfaceDecode.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurfaceDecode.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurfaceDecode.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ChatSurfaceDecode.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/JSONValue.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/JSONValue.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/JSONValue.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/JSONValue.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/JSONValue.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/JSONValue.swiftdeps"
+  }
+}

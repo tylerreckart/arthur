@@ -1,0 +1,56 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Desk/Conversations.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Search",
+        "location": {
+          "startingColumn": 73,
+          "startingLine": 72
+        }
+      },
+      {
+        "comment": "",
+        "key": "New conversation",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 61
+        }
+      },
+      {
+        "comment": "",
+        "key": "New conversation",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 56
+        }
+      },
+      {
+        "comment": "",
+        "key": "Nothing matches “%@”",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 80
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 102
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 126
+        }
+      }
+    ]
+  },
+  "version": 1
+}

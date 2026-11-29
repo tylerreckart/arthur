@@ -1,0 +1,304 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpServerEditor.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Remove %@?",
+        "location": {
+          "startingColumn": 7,
+          "startingLine": 225
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connection",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 162
+        }
+      },
+      {
+        "comment": "",
+        "key": "Enabled",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 168
+        }
+      },
+      {
+        "comment": "",
+        "key": "Advanced",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 183
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remove server",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 189
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remote",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 163
+        }
+      },
+      {
+        "comment": "",
+        "key": "Local",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 164
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add environment variable",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 386
+        }
+      },
+      {
+        "comment": "",
+        "key": "Save",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 198
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remove",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 229
+        }
+      },
+      {
+        "comment": "",
+        "key": "Use a full http or https URL.",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 249
+        }
+      },
+      {
+        "comment": "",
+        "key": "Server URL",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 254
+        }
+      },
+      {
+        "comment": "",
+        "key": "Paste the MCP endpoint. Arthur connects to it directly. If the server asks you to sign in, your browser opens.",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 256
+        }
+      },
+      {
+        "comment": "",
+        "key": "npx",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 263
+        }
+      },
+      {
+        "comment": "",
+        "key": "-y @playwright/mcp@latest --headless",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 267
+        }
+      },
+      {
+        "comment": "",
+        "key": "Command",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 272
+        }
+      },
+      {
+        "comment": "",
+        "key": "Arthur starts this process and speaks MCP over its standard input and output.",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 274
+        }
+      },
+      {
+        "comment": "",
+        "key": "A server named %@ is already in the list.",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 285
+        }
+      },
+      {
+        "comment": "",
+        "key": "sentry",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 280
+        }
+      },
+      {
+        "comment": "",
+        "key": "Name",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 290
+        }
+      },
+      {
+        "comment": "",
+        "key": "Arthur calls the server by this name.",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 292
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connected. This server published no tools.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 329
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld more",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 346
+        }
+      },
+      {
+        "comment": "",
+        "key": "Server",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 321
+        }
+      },
+      {
+        "comment": "",
+        "key": "Protocol",
+        "location": {
+          "startingColumn": 28,
+          "startingLine": 326
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connecting…",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 303
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connect",
+        "location": {
+          "startingColumn": 47,
+          "startingLine": 303
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connected",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 358
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connection",
+        "location": {
+          "startingColumn": 46,
+          "startingLine": 358
+        }
+      },
+      {
+        "comment": "",
+        "key": "Add header",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 369
+        }
+      },
+      {
+        "comment": "",
+        "key": "Headers",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 373
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sent with the connection. A sign-in fills in the Authorization header. Values are stored in Arbiter’s registry and are not logged.",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 375
+        }
+      },
+      {
+        "comment": "",
+        "key": "Init ms",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 393
+        }
+      },
+      {
+        "comment": "",
+        "key": "Call ms",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 399
+        }
+      },
+      {
+        "comment": "",
+        "key": "90000",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 394
+        }
+      },
+      {
+        "comment": "",
+        "key": "30000",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 400
+        }
+      },
+      {
+        "comment": "",
+        "key": "Used when Arbiter calls this server during a voice turn.",
+        "location": {
+          "startingColumn": 12,
+          "startingLine": 406
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,40 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/WeatherCard.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "%lld°",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 29
+        }
+      },
+      {
+        "comment": "",
+        "key": "Feels like %lld°",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 38
+        }
+      },
+      {
+        "comment": "",
+        "key": "Daily",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 146
+        }
+      },
+      {
+        "comment": "",
+        "key": "Hourly",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 146
+        }
+      }
+    ]
+  },
+  "version": 1
+}

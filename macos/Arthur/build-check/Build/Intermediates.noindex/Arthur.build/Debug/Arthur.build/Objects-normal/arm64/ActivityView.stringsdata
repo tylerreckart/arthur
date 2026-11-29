@@ -1,0 +1,104 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Desk/ActivityView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "%@. %@. %@",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 33
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 72
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 78
+        }
+      },
+      {
+        "comment": "",
+        "key": "Activity",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 133
+        }
+      },
+      {
+        "comment": "",
+        "key": "Connection: %@",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 159
+        }
+      },
+      {
+        "comment": "",
+        "key": "Done",
+        "location": {
+          "startingColumn": 71,
+          "startingLine": 134
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reconnect",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 150
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reconnect to Arthur",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 153
+        }
+      },
+      {
+        "comment": "",
+        "key": "Wake muted",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 155
+        }
+      },
+      {
+        "comment": "",
+        "key": "Wake on",
+        "location": {
+          "startingColumn": 65,
+          "startingLine": 155
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mic on",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 156
+        }
+      },
+      {
+        "comment": "",
+        "key": "Mic off",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 156
+        }
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildMachineOSBuild</key>
+	<string>25C56</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Arthur</string>
+	<key>CFBundleExecutable</key>
+	<string>Arthur</string>
+	<key>CFBundleIconFile</key>
+	<string>arthur</string>
+	<key>CFBundleIconName</key>
+	<string>arthur</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.TylerReckart.Arthur</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Arthur</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>DTCompiler</key>
+	<string>com.apple.compilers.llvm.clang.1_0</string>
+	<key>DTPlatformBuild</key>
+	<string>25C57</string>
+	<key>DTPlatformName</key>
+	<string>macosx</string>
+	<key>DTPlatformVersion</key>
+	<string>26.2</string>
+	<key>DTSDKBuild</key>
+	<string>25C57</string>
+	<key>DTSDKName</key>
+	<string>macosx26.2</string>
+	<key>DTXcode</key>
+	<string>2620</string>
+	<key>DTXcodeBuild</key>
+	<string>17C52</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Arthur creates a Mail draft only after you approve it, and can delete that draft if you undo.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Arthur reads today’s and tomorrow’s events on this Mac when you allow it, to answer questions about your schedule.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Arthur reads today’s and tomorrow’s events on this Mac when you allow it, to answer questions about your schedule.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>Arthur checks Focus and Do Not Disturb so scheduled speech and the morning briefing stay quiet while you are in Focus.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Arthur needs the microphone so you can speak to him from this Mac, the same way the hallway speaker does.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Arthur adds or completes a reminder on this Mac only after you approve it.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Arthur adds or completes a reminder on this Mac only after you approve it.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Arthur takes one screenshot when you tap Look, and attaches it to your next question.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Arthur listens on this Mac for the name “Arthur” when Wake word is on. Push to talk does not use speech recognition.</string>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>Arthur can notify you when a scheduled reminder is spoken and the window is in the background.</string>
+</dict>
+</plist>

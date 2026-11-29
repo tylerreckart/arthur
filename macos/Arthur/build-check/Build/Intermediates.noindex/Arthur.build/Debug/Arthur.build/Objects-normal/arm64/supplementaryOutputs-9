@@ -1,0 +1,51 @@
+{
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/MarketsCard.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MarketsCard.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MarketsCard.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MarketsCard.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MarketsCard.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MarketsCard.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/NewsCard.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/NewsCard.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/NewsCard.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/NewsCard.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/NewsCard.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/NewsCard.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/SurfaceCards.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceCards.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceCards.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceCards.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceCards.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceCards.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/SurfaceMarkets.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceMarkets.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceMarkets.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceMarkets.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceMarkets.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceMarkets.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/SurfaceNews.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceNews.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceNews.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceNews.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceNews.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceNews.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/SurfaceWeather.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceWeather.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceWeather.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceWeather.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceWeather.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/SurfaceWeather.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/WeatherCard.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/WeatherCard.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/WeatherCard.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/WeatherCard.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/WeatherCard.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/WeatherCard.swiftdeps"
+  }
+}

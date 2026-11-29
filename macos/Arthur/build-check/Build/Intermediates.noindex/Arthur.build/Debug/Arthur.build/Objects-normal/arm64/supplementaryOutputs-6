@@ -1,0 +1,51 @@
+{
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mac/FrontDesk.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/FrontDesk.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/FrontDesk.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/FrontDesk.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/FrontDesk.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/FrontDesk.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mac/LocalDesk.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalDesk.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalDesk.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalDesk.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalDesk.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalDesk.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mac/LocalToolHost.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalToolHost.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalToolHost.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalToolHost.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalToolHost.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalToolHost.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mac/MacDesk.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MacDesk.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MacDesk.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MacDesk.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MacDesk.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/MacDesk.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mac/ScreenLook.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ScreenLook.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ScreenLook.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ScreenLook.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ScreenLook.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/ScreenLook.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/HttpMcpTransport.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/HttpMcpTransport.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/HttpMcpTransport.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/HttpMcpTransport.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/HttpMcpTransport.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/HttpMcpTransport.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/LocalMcpServer.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalMcpServer.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalMcpServer.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalMcpServer.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalMcpServer.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/LocalMcpServer.swiftdeps"
+  }
+}

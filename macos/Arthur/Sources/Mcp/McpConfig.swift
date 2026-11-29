@@ -136,10 +136,21 @@ enum McpRegistryStore {
   static let defaultTimeoutCall = 30_000
 
   static var defaultPath: String {
-    FileManager.default.homeDirectoryForCurrentUser
+    #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
+    // Use Application Support within the app sandbox on iOS-family platforms
+    let urls = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
+    let base = urls.first ?? FileManager.default.temporaryDirectory
+    let dir = base.appendingPathComponent("Arbiter", isDirectory: true)
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    return dir.appendingPathComponent("mcp_servers.json").path
+    #else
+    // On macOS, prefer ~/.arbiter/mcp_servers.json to match Arbiter's registry location
+    let home = FileManager.default.homeDirectoryForCurrentUser
+    return home
       .appendingPathComponent(".arbiter", isDirectory: true)
       .appendingPathComponent("mcp_servers.json")
       .path
+    #endif
   }
 
   static func load(from path: String) -> [McpServer] {

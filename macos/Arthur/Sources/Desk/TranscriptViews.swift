@@ -159,9 +159,11 @@ struct ComposerBar: View {
       model.takeDroppedProviders(providers)
       return true
     }
+    #if os(macOS)
     .onPasteCommand(of: [.fileURL, .image]) { providers in
       model.takeDroppedProviders(providers)
     }
+    #endif
     #if !os(macOS)
     .fileImporter(
       isPresented: $importingFile,
@@ -652,3 +654,4 @@ struct LiveProse: View, Equatable {
       .transaction { $0.animation = nil }
   }
 }
+

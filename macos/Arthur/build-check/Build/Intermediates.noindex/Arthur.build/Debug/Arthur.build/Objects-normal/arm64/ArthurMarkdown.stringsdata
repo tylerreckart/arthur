@@ -1,0 +1,32 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Surface/ArthurMarkdown.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 125
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy code",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 217
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 211
+        }
+      }
+    ]
+  },
+  "version": 1
+}

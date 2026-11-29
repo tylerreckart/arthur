@@ -1,0 +1,51 @@
+{
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpClient.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpClient.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpClient.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpClient.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpClient.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpClient.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpConfig.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpConfig.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpConfig.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpConfig.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpConfig.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpConfig.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpOAuth.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuth.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuth.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuth.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuth.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuth.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpOAuthSupport.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuthSupport.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuthSupport.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuthSupport.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuthSupport.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpOAuthSupport.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpServerEditor.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpServerEditor.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpServerEditor.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpServerEditor.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpServerEditor.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpServerEditor.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpSession.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSession.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSession.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSession.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSession.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSession.swiftdeps"
+  },
+  "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Mcp/McpSettingsSection.swift" : {
+    "const-values" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSettingsSection.swiftconstvalues",
+    "dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSettingsSection.d",
+    "diagnostics" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSettingsSection.dia",
+    "object" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSettingsSection.o",
+    "swift-dependencies" : "/Users/tyler/arbiter/arthur/macos/Arthur/build-check/Build/Intermediates.noindex/Arthur.build/Debug/Arthur.build/Objects-normal/arm64/McpSettingsSection.swiftdeps"
+  }
+}

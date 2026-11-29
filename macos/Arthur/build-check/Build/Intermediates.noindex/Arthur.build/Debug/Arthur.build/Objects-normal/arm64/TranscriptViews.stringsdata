@@ -1,0 +1,392 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Desk/TranscriptViews.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 75
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dismiss",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 68
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dismiss reminder",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 69
+        }
+      },
+      {
+        "comment": "",
+        "key": "Arthur spoke a reminder (muted)",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 56
+        }
+      },
+      {
+        "comment": "",
+        "key": "Retry",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 96
+        }
+      },
+      {
+        "comment": "",
+        "key": "Retry connection",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 98
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dismiss",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 106
+        }
+      },
+      {
+        "comment": "",
+        "key": "Dismiss",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 107
+        }
+      },
+      {
+        "comment": "",
+        "key": "Look at the screen once, then ask",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 174
+        }
+      },
+      {
+        "comment": "",
+        "key": "Look at the screen",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 175
+        }
+      },
+      {
+        "comment": "",
+        "key": "Send",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 208
+        }
+      },
+      {
+        "comment": "",
+        "key": "Send",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 209
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pause when you're done",
+        "location": {
+          "startingColumn": 11,
+          "startingLine": 219
+        }
+      },
+      {
+        "comment": "",
+        "key": "Release to send",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 221
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tap to talk · hold to talk · %@",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 222
+        }
+      },
+      {
+        "comment": "",
+        "key": "Listening",
+        "location": {
+          "startingColumn": 45,
+          "startingLine": 223
+        }
+      },
+      {
+        "comment": "",
+        "key": "Release",
+        "location": {
+          "startingColumn": 76,
+          "startingLine": 223
+        }
+      },
+      {
+        "comment": "",
+        "key": "Talk",
+        "location": {
+          "startingColumn": 88,
+          "startingLine": 223
+        }
+      },
+      {
+        "comment": "",
+        "key": "Tap to talk hands-free, or hold to talk. %@ does the same.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 224
+        }
+      },
+      {
+        "comment": "",
+        "key": "Listening",
+        "location": {
+          "startingColumn": 43,
+          "startingLine": 285
+        }
+      },
+      {
+        "comment": "",
+        "key": "Listening, release to send",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 285
+        }
+      },
+      {
+        "comment": "",
+        "key": "Return to send · Shift-Return for a new line",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 179
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ask Arthur",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 184
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ask Arthur — Space types",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 186
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ask Arthur",
+        "location": {
+          "startingColumn": 79,
+          "startingLine": 186
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ask Arthur",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 194
+        }
+      },
+      {
+        "comment": "",
+        "key": "Looking at your screen. Click to discard.",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 250
+        }
+      },
+      {
+        "comment": "",
+        "key": "Discard screenshot",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 251
+        }
+      },
+      {
+        "comment": "",
+        "key": "Screen",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 243
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remove %@",
+        "location": {
+          "startingColumn": 15,
+          "startingLine": 265
+        }
+      },
+      {
+        "comment": "",
+        "key": "Remove %@",
+        "location": {
+          "startingColumn": 29,
+          "startingLine": 266
+        }
+      },
+      {
+        "comment": "",
+        "key": "Listening",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 275
+        }
+      },
+      {
+        "comment": "",
+        "key": "Pause when you're done",
+        "location": {
+          "startingColumn": 32,
+          "startingLine": 277
+        }
+      },
+      {
+        "comment": "",
+        "key": "Release to send",
+        "location": {
+          "startingColumn": 59,
+          "startingLine": 277
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stop Arthur",
+        "location": {
+          "startingColumn": 11,
+          "startingLine": 326
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stop",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 327
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stop",
+        "location": {
+          "startingColumn": 13,
+          "startingLine": 318
+        }
+      },
+      {
+        "comment": "",
+        "key": "You, listening",
+        "location": {
+          "startingColumn": 36,
+          "startingLine": 458
+        }
+      },
+      {
+        "comment": "",
+        "key": "%@, %@",
+        "location": {
+          "startingColumn": 55,
+          "startingLine": 458
+        }
+      },
+      {
+        "comment": "",
+        "key": "Edit & resend",
+        "location": {
+          "startingColumn": 33,
+          "startingLine": 459
+        }
+      },
+      {
+        "comment": "",
+        "key": "Edit & resend",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 447
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 448
+        }
+      },
+      {
+        "comment": "",
+        "key": "Arthur · writing",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 476
+        }
+      },
+      {
+        "comment": "",
+        "key": "Arthur",
+        "location": {
+          "startingColumn": 41,
+          "startingLine": 476
+        }
+      },
+      {
+        "comment": "",
+        "key": "Copy",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 514
+        }
+      },
+      {
+        "comment": "",
+        "key": "Stop",
+        "location": {
+          "startingColumn": 16,
+          "startingLine": 516
+        }
+      },
+      {
+        "comment": "",
+        "key": "•",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 562
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 573
+        }
+      }
+    ]
+  },
+  "version": 1
+}

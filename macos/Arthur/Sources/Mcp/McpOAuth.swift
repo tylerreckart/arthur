@@ -9,9 +9,22 @@ import Network
 
 /// MCP OAuth for a remote server (protected-resource metadata, PKCE, loopback redirect).
 enum McpOAuth {
-  static var storeURL: URL = FileManager.default.homeDirectoryForCurrentUser
-    .appendingPathComponent(".arbiter", isDirectory: true)
-    .appendingPathComponent("mcp_oauth.json")
+  static var storeURL: URL = {
+    let fm = FileManager.default
+    let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+      ?? fm.temporaryDirectory
+    #if os(macOS)
+    // On macOS, keep under Application Support/Arthur/.arbiter
+    let appSupport = base.appendingPathComponent("Arthur", isDirectory: true)
+    #else
+    // On iOS and other platforms, use Application Support directly
+    let appSupport = base
+    #endif
+    let dir = appSupport.appendingPathComponent(".arbiter", isDirectory: true)
+    // Ensure the directory exists
+    try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+    return dir.appendingPathComponent("mcp_oauth.json")
+  }()
 
   /// Opens the authorization page. Tests replace this so they can complete the redirect themselves.
   static var openURL: (URL) async -> Bool = { url in
@@ -20,7 +33,7 @@ enum McpOAuth {
       NSWorkspace.shared.open(url)
       #else
       UIApplication.shared.open(url)
-      true
+        return true
       #endif
     }
   }

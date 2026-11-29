@@ -1,0 +1,120 @@
+{
+  "source": "/Users/tyler/arbiter/arthur/macos/Arthur/Sources/Desk/ContentView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Arthur",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 83
+        }
+      },
+      {
+        "comment": "",
+        "key": "New conversation",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 89
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 48,
+          "startingLine": 101
+        }
+      },
+      {
+        "comment": "",
+        "key": "Activity",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 98
+        }
+      },
+      {
+        "comment": "",
+        "key": "Settings…",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 119
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sound on",
+        "location": {
+          "startingColumn": 31,
+          "startingLine": 109
+        }
+      },
+      {
+        "comment": "",
+        "key": "Sound off",
+        "location": {
+          "startingColumn": 44,
+          "startingLine": 109
+        }
+      },
+      {
+        "comment": "",
+        "key": "Memory",
+        "location": {
+          "startingColumn": 19,
+          "startingLine": 116
+        }
+      },
+      {
+        "comment": "",
+        "key": "More",
+        "location": {
+          "startingColumn": 17,
+          "startingLine": 121
+        }
+      },
+      {
+        "comment": "",
+        "key": "Earlier",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 178
+        }
+      },
+      {
+        "comment": "",
+        "key": "Scroll to the latest line",
+        "location": {
+          "startingColumn": 11,
+          "startingLine": 475
+        }
+      },
+      {
+        "comment": "",
+        "key": "Jump to latest",
+        "location": {
+          "startingColumn": 25,
+          "startingLine": 476
+        }
+      },
+      {
+        "comment": "",
+        "key": "Hello.",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 365
+        }
+      },
+      {
+        "comment": "",
+        "key": "Jump to latest",
+        "location": {
+          "startingColumn": 14,
+          "startingLine": 467
+        }
+      }
+    ]
+  },
+  "version": 1
+}

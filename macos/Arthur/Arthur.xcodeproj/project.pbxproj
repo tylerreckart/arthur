@@ -47,9 +47,9 @@
 		A10000000000000000000055 /* Surface/SurfaceMarkets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surface/SurfaceMarkets.swift; sourceTree = "<group>"; };
 		A10000000000000000000057 /* Surface/JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surface/JSONValue.swift; sourceTree = "<group>"; };
 		A10000000000000000000058 /* Desk/SubAgents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk/SubAgents.swift; sourceTree = "<group>"; };
-		A10000000000000000000060 /* Arthur-Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Arthur-Shared.xcconfig; sourceTree = "<group>"; };
-		A10000000000000000000061 /* Arthur-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Arthur-Debug.xcconfig; sourceTree = "<group>"; };
-		A10000000000000000000062 /* Arthur-Remote.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Arthur-Remote.xcconfig; sourceTree = "<group>"; };
+		A10000000000000000000060 /* Arthur-Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Arthur-Shared.xcconfig"; sourceTree = "<group>"; };
+		A10000000000000000000061 /* Arthur-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Arthur-Debug.xcconfig"; sourceTree = "<group>"; };
+		A10000000000000000000062 /* Arthur-Remote.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Arthur-Remote.xcconfig"; sourceTree = "<group>"; };
 		A10000000000000000000065 /* App/IntercomEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/IntercomEndpoint.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -139,7 +139,6 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
-
 		A10000000000000000000064 /* Config */ = {
 			isa = PBXGroup;
 			children = (
@@ -287,13 +286,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = arthur;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Arthur.entitlements;
-				CODE_SIGN_IDENTITY = "-";
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
-				CODE_SIGN_STYLE = Manual;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Arthur.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				"COMBINE_HIDPI_IMAGES[sdk=macosx*]" = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				DEVELOPMENT_TEAM = W4SKNQDG8V;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = NO;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = NO;
 				ENABLE_PREVIEWS = YES;
@@ -317,12 +316,13 @@
 				OTHER_LDFLAGS = "-lsqlite3";
 				PRODUCT_BUNDLE_IDENTIFIER = com.TylerReckart.Arthur;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = auto;
-				SUPPORTS_MACCATALYST = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
-				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -333,13 +333,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = arthur;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Arthur.entitlements;
-				CODE_SIGN_IDENTITY = "-";
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
-				CODE_SIGN_STYLE = Manual;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Arthur.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				"COMBINE_HIDPI_IMAGES[sdk=macosx*]" = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				DEVELOPMENT_TEAM = W4SKNQDG8V;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = NO;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = NO;
 				ENABLE_PREVIEWS = YES;
@@ -363,12 +363,13 @@
 				OTHER_LDFLAGS = "-lsqlite3";
 				PRODUCT_BUNDLE_IDENTIFIER = com.TylerReckart.Arthur;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = auto;
-				SUPPORTS_MACCATALYST = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
-				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -531,13 +532,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = arthur;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Arthur.entitlements;
-				CODE_SIGN_IDENTITY = "-";
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
-				CODE_SIGN_STYLE = Manual;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Arthur.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				"COMBINE_HIDPI_IMAGES[sdk=macosx*]" = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				DEVELOPMENT_TEAM = W4SKNQDG8V;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = NO;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = NO;
 				ENABLE_PREVIEWS = YES;
@@ -561,12 +562,13 @@
 				OTHER_LDFLAGS = "-lsqlite3";
 				PRODUCT_BUNDLE_IDENTIFIER = com.TylerReckart.Arthur;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = auto;
-				SUPPORTS_MACCATALYST = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
-				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Remote;
 		};
