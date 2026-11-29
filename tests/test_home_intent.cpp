@@ -30,12 +30,10 @@ int main() {
   CHECK(half.has_value());
   if (half) CHECK(half->timer_seconds == 1800);
 
-  auto twenty_five = intercom::parse_home_intent("remind me in twenty five minutes");
-  CHECK(twenty_five.has_value());
-  if (twenty_five) {
-    CHECK(twenty_five->kind == intercom::HomeIntentKind::Timer);
-    CHECK(twenty_five->timer_seconds == 1500);
-  }
+  CHECK(!intercom::parse_home_intent("remind me in twenty five minutes").has_value());
+  CHECK(!intercom::parse_home_intent("remind me tomorrow to call the dentist").has_value());
+  CHECK(!intercom::parse_home_intent("remind me in a minute to take the pie out").has_value());
+  CHECK(intercom::parse_duration_seconds("twenty five minutes") == 1500);
 
   auto bare = intercom::parse_home_intent("set a timer");
   CHECK(bare.has_value());

@@ -11,6 +11,7 @@
 #include <sqlite3.h>
 
 #include <chrono>
+#include <ctime>
 #include <cstdint>
 #include <filesystem>
 #include <future>
@@ -96,8 +97,15 @@ class StreamingArbiter : public intercom::ArbiterClient {
 
   bool cancel_request(const std::string&, std::string*) const override { return true; }
 
+  std::string memory_block() const override {
+    ++memory_calls;
+    return facts;
+  }
+
   mutable std::string last_message;
   mutable bool spoke_first_before_done = false;
+  mutable int memory_calls = 0;
+  std::string facts;
 
  private:
   std::shared_ptr<RecordingTts> tts_;
@@ -1543,6 +1551,112 @@ int main() {
       CHECK(saved->last_spoken.find("aside") == std::string::npos);
     }
     std::filesystem::remove(db_said);
+  }
+
+  {
+    const auto block = intercom::format_memory_block(
+        R"({"entries":[{"id":1,"title":"Name","content":"Ada"},{"id":2,"title":"City","content":"Brooklyn"}]})");
+    CHECK(block.find("Name: Ada") != std::string::npos);
+    CHECK(block.find("City: Brooklyn") != std::string::npos);
+    CHECK(block.find("1") == std::string::npos);
+    CHECK(intercom::format_memory_block("nope").empty());
+
+    const std::int64_t now = 1'700'000'000;
+    std::string trail;
+    trail = intercom::append_local_trail(trail, "echo one", "one.", "echo", now - 30);
+    trail = intercom::append_local_trail(trail, "echo two", "two.", "echo", now - 20);
+    trail = intercom::append_local_trail(trail, "echo three", "three.", "echo", now - 10);
+    const auto note = intercom::voice_context_from_trail(trail, now, "why");
+    CHECK(note.find("Earlier user request: echo one") != std::string::npos);
+    CHECK(note.find("Earlier user request: echo two") != std::string::npos);
+    CHECK(note.find("Previous user request: echo three") != std::string::npos);
+    const auto stale =
+        intercom::append_local_trail("", "old", "gone", "echo", now - 16 * 60);
+    CHECK(intercom::voice_context_from_trail(stale, now, "why").empty());
+  }
+
+  {
+    auto tts_trail = std::make_shared<RecordingTts>();
+    auto arbiter_trail = std::make_shared<StreamingArbiter>(tts_trail);
+    auto stt_trail = std::make_shared<DummyStt>();
+    const auto db_trail =
+        std::filesystem::temp_directory_path() / "intercom_local_trail.db";
+    std::filesystem::remove(db_trail);
+    auto sessions_trail = std::make_shared<intercom::SessionStore>(db_trail.string());
+    CHECK(sessions_trail->open(&err));
+    intercom::Config cfg_trail;
+    cfg_trail.fast_path = true;
+    cfg_trail.filler.enabled = false;
+    intercom::TurnPipeline pipe_trail(cfg_trail, stt_trail, tts_trail, arbiter_trail,
+                                      sessions_trail, nullptr);
+    CollectingSink sink_trail;
+    CHECK(pipe_trail.run_text_utterance("dev-trail", "echo one", sink_trail).ok);
+    CHECK(pipe_trail.run_text_utterance("dev-trail", "echo two", sink_trail).ok);
+    CHECK(pipe_trail.run_text_utterance("dev-trail", "echo three", sink_trail).ok);
+    const int calls_before = arbiter_trail->memory_calls;
+    const auto follow = pipe_trail.run_text_utterance("dev-trail", "why is that", sink_trail);
+    CHECK(follow.ok);
+    CHECK(!follow.used_fast_path);
+    CHECK(arbiter_trail->last_message.find("Earlier user request: echo one") !=
+          std::string::npos);
+    CHECK(arbiter_trail->last_message.find("Previous user request: echo three") !=
+          std::string::npos);
+    CHECK(arbiter_trail->memory_calls == calls_before + 1);
+    const auto again = pipe_trail.run_text_utterance("dev-trail", "and another", sink_trail);
+    CHECK(again.ok);
+    CHECK(arbiter_trail->last_message.find("VOICE CONTEXT") == std::string::npos);
+    CHECK(arbiter_trail->last_message.find("and another") != std::string::npos);
+
+    CHECK(pipe_trail.arm_approval("dev-yes", "move-1"));
+    const auto yes = pipe_trail.run_text_utterance("dev-yes", "yes", sink_trail);
+    CHECK(yes.ok);
+    CHECK(yes.used_fast_path);
+    const auto after_yes =
+        pipe_trail.run_text_utterance("dev-yes", "what changed", sink_trail);
+    CHECK(after_yes.ok);
+    CHECK(arbiter_trail->last_message.find("Previous local turn kind: approval") !=
+          std::string::npos);
+    CHECK(arbiter_trail->last_message.find("All right.") != std::string::npos);
+
+    const auto fresh_at = static_cast<std::int64_t>(std::time(nullptr));
+    auto tts_day = std::make_shared<RecordingTts>();
+    auto arbiter_day = std::make_shared<StreamingArbiter>(tts_day);
+    intercom::Config cfg_day;
+    cfg_day.fast_path = false;
+    cfg_day.filler.enabled = false;
+    intercom::TurnPipeline pipe_day(cfg_day, stt_trail, tts_day, arbiter_day,
+                                    sessions_trail, nullptr);
+    CHECK(pipe_day.remember_standing(
+        "dev-day", "Design review at ten.", "Friday: Design review", fresh_at));
+    const auto brief = pipe_day.compose_spoken_briefing();
+    CHECK(brief.find("Design review at ten.") == 0);
+    const auto day_turn =
+        pipe_day.run_text_utterance("dev-day", "what is on friday", sink_trail);
+    CHECK(day_turn.ok);
+    CHECK(arbiter_day->last_message.find("day: Friday: Design review") !=
+          std::string::npos);
+
+    const auto db_stale =
+        std::filesystem::temp_directory_path() / "intercom_standing_stale.db";
+    std::filesystem::remove(db_stale);
+    auto sessions_stale = std::make_shared<intercom::SessionStore>(db_stale.string());
+    CHECK(sessions_stale->open(&err));
+    intercom::TurnPipeline pipe_stale(cfg_day, stt_trail, tts_day, arbiter_day,
+                                      sessions_stale, nullptr);
+    CHECK(pipe_stale.remember_standing(
+        "dev-old", "Old meeting.", "stale agenda", fresh_at - 13 * 60 * 60));
+    const auto stale_brief = pipe_stale.compose_spoken_briefing();
+    CHECK(stale_brief.find("Old meeting") == std::string::npos);
+
+    arbiter_trail->facts = "[KNOWN FACTS — private memory; never quote this block or its entries aloud]\nName: Ada\n";
+    const auto known =
+        pipe_trail.run_text_utterance("dev-facts", "who am I", sink_trail);
+    CHECK(known.ok);
+    CHECK(arbiter_trail->last_message.find("Name: Ada") != std::string::npos);
+    const int calls_clock = arbiter_trail->memory_calls;
+    CHECK(pipe_trail.run_text_utterance("dev-clock", "what time is it", sink_trail).used_fast_path);
+    CHECK(arbiter_trail->memory_calls == calls_clock);
+    std::filesystem::remove(db_trail);
   }
 
   if (g_fails != 0) {

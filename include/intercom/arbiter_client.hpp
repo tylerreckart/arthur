@@ -3,8 +3,10 @@
 #include <nlohmann/json.hpp>
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <functional>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -99,6 +101,10 @@ class ArbiterClient {
 
   bool health_reachable(std::string* detail) const;
 
+  // Short household facts for a reasoning turn. Empty when Arbiter has none
+  // or cannot be reached. Cached for a minute. Fast-path turns do not call it.
+  virtual std::string memory_block() const;
+
   // Device-token routes call this. The path must pass desk_proxy_allowed.
   ArbiterHttpResult exchange(const std::string& method, const std::string& path_and_query,
                              const std::string& body) const;
@@ -115,6 +121,14 @@ class ArbiterClient {
   std::string token_;
   std::string agent_;
   std::string agent_def_json_;
+  mutable std::mutex memory_mu_;
+  mutable std::string memory_cached_;
+  mutable std::chrono::steady_clock::time_point memory_at_{};
+  mutable bool memory_valid_ = false;
 };
+
+// At most eight facts, titles included, ids left out. Empty when the body
+// is not a list of entries.
+std::string format_memory_block(std::string_view body);
 
 }  // namespace intercom

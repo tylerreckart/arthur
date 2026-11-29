@@ -59,7 +59,7 @@ enum CalendarDesk {
     guard hasAccess else {
       return CalendarAgenda.unavailable("Calendar access is off in System Settings.")
     }
-    return CalendarAgenda.describe(now: Date(), timeZone: .current, events: fetch(days: 2), day: day)
+    return CalendarAgenda.describe(now: Date(), timeZone: .current, events: fetch(days: 7), day: day)
   }
 
   /// Interactive path may show a confirm dialog and the system permission prompt.
@@ -100,6 +100,36 @@ enum CalendarDesk {
 
   static func agendaNow() -> DeskContext {
     DeskContext.calendar(CalendarAgenda.describe(now: Date(), timeZone: .current, events: fetch(days: 2)))
+  }
+
+  struct StandingSnapshot {
+    var next: String
+    var agenda: String
+  }
+
+  /// Week text plus the next timed event. Main thread, same as the other reads.
+  static func standingSnapshot() -> StandingSnapshot {
+    if !Thread.isMainThread {
+      return DispatchQueue.main.sync { standingSnapshot() }
+    }
+    let events = fetch(days: 7)
+    let now = Date()
+    return StandingSnapshot(
+      next: CalendarAgenda.nextSpoken(now: now, timeZone: .current, events: events),
+      agenda: CalendarAgenda.describe(now: now, timeZone: .current, events: events, day: "week")
+    )
+  }
+
+  private static var changeWatch: NSObjectProtocol?
+  static func watchChanges(_ handler: @escaping () -> Void) {
+    guard changeWatch == nil else { return }
+    changeWatch = NotificationCenter.default.addObserver(
+      forName: .EKEventStoreChanged,
+      object: store,
+      queue: .main
+    ) { _ in
+      handler()
+    }
   }
 
   private static func noteAskGranted() {
@@ -143,7 +173,7 @@ enum CalendarDesk {
     dispatchPrecondition(condition: .onQueue(.main))
     let alert = NSAlert()
     alert.messageText = session ? "Share your calendar until Arthur quits?" : "Share your calendar for this turn?"
-    alert.informativeText = "Arthur reads today and tomorrow on this Mac to answer you. He does not put the list in the transcript."
+    alert.informativeText = "Arthur reads the coming week on this Mac to answer you. He does not put the list in the transcript."
     alert.addButton(withTitle: "Share")
     alert.addButton(withTitle: "Not now")
     return alert.runModal() == .alertFirstButtonReturn

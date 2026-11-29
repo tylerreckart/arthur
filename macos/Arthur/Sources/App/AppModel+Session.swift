@@ -28,6 +28,9 @@ extension AppModel {
     watchFocus()
     applyWake()
     startLocalCalendar()
+    CalendarDesk.watchChanges { [weak self] in
+      Task { @MainActor in self?.publishStanding() }
+    }
     if activeObserver == nil {
       activeObserver = NotificationCenter.default.addObserver(
         forName: NSApplication.didBecomeActiveNotification,
@@ -203,6 +206,19 @@ extension AppModel {
 
   func publishTurnContext() {
     publishTurnContext(calendar: immediateCalendarContext())
+  }
+
+  func publishStanding() {
+    switch calendarSharing {
+    case .off:
+      client.sendStanding(next: "", agenda: "")
+    case .ask:
+      break
+    case .session, .always:
+      guard CalendarDesk.hasAccess else { return }
+      let snapshot = CalendarDesk.standingSnapshot()
+      client.sendStanding(next: snapshot.next, agenda: snapshot.agenda)
+    }
   }
 
   func publishTurnContext(calendar: DeskContext) {

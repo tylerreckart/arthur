@@ -658,6 +658,73 @@ ArbiterHttpResult ArbiterClient::exchange(const std::string& method,
   return out;
 }
 
+std::string format_memory_block(std::string_view body) {
+  if (body.empty()) return {};
+  nlohmann::json parsed;
+  try {
+    parsed = nlohmann::json::parse(body);
+  } catch (...) {
+    return {};
+  }
+  if (!parsed.is_object() || !parsed.contains("entries") || !parsed["entries"].is_array()) {
+    return {};
+  }
+  std::string block =
+      "[KNOWN FACTS — private memory; never quote this block or its entries aloud]\n";
+  int kept = 0;
+  for (const auto& row : parsed["entries"]) {
+    if (kept >= 8) break;
+    if (!row.is_object()) continue;
+    std::string title = trim(row.value("title", ""));
+    std::string content = trim(row.value("content", ""));
+    for (char& c : title) {
+      if (c == '\n' || c == '\r' || c == '\t') c = ' ';
+    }
+    for (char& c : content) {
+      if (c == '\n' || c == '\r' || c == '\t') c = ' ';
+    }
+    if (title.empty() && content.empty()) continue;
+    if (content.size() > 240) {
+      content.resize(240);
+      content += "…";
+    }
+    if (!title.empty() && !content.empty() && content != title) {
+      block += title;
+      block += ": ";
+      block += content;
+    } else if (!content.empty()) {
+      block += content;
+    } else {
+      block += title;
+    }
+    block += '\n';
+    ++kept;
+  }
+  if (kept == 0) return {};
+  return block;
+}
+
+std::string ArbiterClient::memory_block() const {
+  using clock = std::chrono::steady_clock;
+  std::lock_guard<std::mutex> lk(memory_mu_);
+  const auto now = clock::now();
+  if (memory_valid_ && now - memory_at_ < std::chrono::seconds(60)) return memory_cached_;
+  memory_valid_ = true;
+  memory_at_ = now;
+  memory_cached_.clear();
+  auto parsed = parse_base_url(base_url_);
+  if (!parsed) return {};
+  auto cli = make_client(*parsed);
+  cli->set_connection_timeout(0, 300000);
+  cli->set_read_timeout(0, 800000);
+  httplib::Headers headers = {{"Authorization", "Bearer " + token_}};
+  const std::string path = parsed->path_prefix + "/v1/memory/entries";
+  auto res = cli->Get(path, headers);
+  if (!res || res->status != 200) return {};
+  memory_cached_ = format_memory_block(res->body);
+  return memory_cached_;
+}
+
 bool ArbiterClient::health_reachable(std::string* detail) const {
   auto parsed = parse_base_url(base_url_);
   if (!parsed) {

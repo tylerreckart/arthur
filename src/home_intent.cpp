@@ -125,9 +125,9 @@ int parse_duration_seconds_impl(std::string_view t) {
 }
 
 bool looks_like_timer(std::string_view t) {
-  if (has_any(t, {"timer", "countdown"})) return true;
-  if (has_word(t, "remind") || has_word(t, "reminder")) return true;
-  return false;
+  // A reminder is a promise Arthur schedules. A timer is only the word itself.
+  if (has_word(t, "remind") || has_word(t, "reminder")) return false;
+  return has_any(t, {"timer", "countdown"});
 }
 
 bool looks_like_weather(std::string_view t) {
@@ -291,6 +291,7 @@ const char* home_intent_kind_name(HomeIntentKind kind) {
 std::optional<HomeIntent> parse_home_intent(std::string_view transcript) {
   const std::string t = fold_phatic(transcript);
   if (t.empty()) return std::nullopt;
+  if (has_word(t, "remind") || has_word(t, "reminder")) return std::nullopt;
 
   if (looks_like_timer(t)) {
     HomeIntent in;

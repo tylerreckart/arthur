@@ -83,10 +83,16 @@ class FakeArbiter : public intercom::ArbiterClient {
     return info;
   }
 
+  std::vector<intercom::NotificationEvent> list_runs_since(
+      std::int64_t, std::string*) const override {
+    return runs;
+  }
+
   mutable int lookups = 0;
   mutable std::int64_t last_task = 0;
   std::int64_t conversation_id = 7;
   std::string agent_id = "arthur";
+  std::vector<intercom::NotificationEvent> runs;
 };
 
 }  // namespace
@@ -447,6 +453,53 @@ int main() {
     CHECK(sessions->marked_day("briefing") == day);
     CHECK(!restarted.tick(static_cast<std::int64_t>(now), minute, day));
     CHECK(hub->queued("desk") == 2);
+    std::filesystem::remove(db);
+  }
+
+  {
+    const auto db = std::filesystem::temp_directory_path() / "intercom_replay.db";
+    std::filesystem::remove(db);
+    auto sessions = std::make_shared<intercom::SessionStore>(db.string());
+    std::string err;
+    CHECK(sessions->open(&err));
+    intercom::DeviceSession row;
+    row.device_id = "desk";
+    CHECK(sessions->upsert(row, &err));
+    CHECK(sessions->set_state("speakback_cursor", 1'000, &err));
+    auto arbiter = std::make_shared<FakeArbiter>();
+    const auto now = static_cast<std::int64_t>(std::time(nullptr));
+    for (int i = 1; i <= 5; ++i) {
+      intercom::NotificationEvent event;
+      event.kind = "run.completed";
+      event.run_id = i;
+      event.status = "succeeded";
+      event.agent_id = "arthur";
+      event.started_at = now - 60 + i;
+      event.completed_at = event.started_at;
+      event.result_summary = "Reminder " + std::to_string(i);
+      arbiter->runs.push_back(event);
+    }
+    auto tts = std::make_shared<SilentTts>();
+    auto hub = std::make_shared<intercom::DeviceHub>(tts, 4, sessions);
+    intercom::SpeakbackConfig cfg;
+    cfg.enabled = true;
+    intercom::Speakback first(cfg, "arthur", arbiter, sessions, hub);
+    first.replay_now();
+    const auto lines = sessions->list_speakback("desk");
+    CHECK(lines.size() == 4);
+    if (lines.size() == 4) {
+      CHECK(lines[0].text == "Reminder 3");
+      CHECK(lines[1].text == "Reminder 4");
+      CHECK(lines[2].text == "Reminder 5");
+      CHECK(lines[3].text.find("missed 2") != std::string::npos);
+    }
+    CHECK(sessions->has_spoken_run(1));
+    CHECK(sessions->has_spoken_run(2));
+    CHECK(sessions->has_spoken_run(5));
+    CHECK(sessions->state("speakback_cursor") == now - 55);
+    intercom::Speakback second(cfg, "arthur", arbiter, sessions, hub);
+    second.replay_now();
+    CHECK(sessions->list_speakback("desk").size() == 4);
     std::filesystem::remove(db);
   }
 
