@@ -106,6 +106,14 @@ final class IntercomClient: NSObject, URLSessionWebSocketDelegate {
     }
     sendJSON(object)
   }
+  func sendStanding(next: String, agenda: String) {
+    sendJSON([
+      "type": "standing",
+      "next": next,
+      "agenda": agenda,
+      "at": Int(Date().timeIntervalSince1970),
+    ])
+  }
   func sendContext(_ context: DeskContext) {
     guard !context.isEmpty else { return }
     sendJSON(["type": "context", "context": context.wire])

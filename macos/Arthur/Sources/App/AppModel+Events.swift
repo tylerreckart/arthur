@@ -16,6 +16,7 @@ extension AppModel {
       if !deviceId.isEmpty { socketDeviceId = deviceId }
       become(.idle)
       publishFocus()
+      publishStanding()
       healthOK = true
       healthDetail = "connected"
       errorText = ""

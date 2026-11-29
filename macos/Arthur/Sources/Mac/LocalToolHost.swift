@@ -106,11 +106,11 @@ struct LocalToolHost {
   private static let tools: [[String: Any]] = [
     [
       "name": "calendar.read",
-      "description": "Read today's or tomorrow's calendar on this Mac. day is today or tomorrow. Returns unavailable when the user has not allowed it.",
+      "description": "Read the calendar on this Mac. day is today, tomorrow, or a weekday name. Returns unavailable when the user has not allowed it.",
       "inputSchema": [
         "type": "object",
         "properties": [
-          "day": ["type": "string", "description": "today or tomorrow. Omit for both."],
+          "day": ["type": "string", "description": "today, tomorrow, or a weekday. Omit for today and tomorrow."],
         ],
       ],
     ],

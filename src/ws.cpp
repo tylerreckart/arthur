@@ -834,6 +834,12 @@ void WsServer::handle_client(int fd) {
                                                 : client_context_from_json(j);
         continue;
       }
+      if (type == "standing") {
+        const std::int64_t at = j.value("at", static_cast<std::int64_t>(0));
+        deps_.pipeline->remember_standing(device_id, j.value("next", ""),
+                                          j.value("agenda", ""), at);
+        continue;
+      }
       if (type == "cancel") {
         if (!active_turn.empty()) {
           std::string err;

@@ -109,6 +109,10 @@ class TurnPipeline {
   bool arm_approval(const std::string& device_id, const std::string& id);
   bool clear_approval(const std::string& device_id);
 
+  // Mac standing agenda. Empty next and agenda clear it. `at` is unix seconds.
+  bool remember_standing(const std::string& device_id, const std::string& next_line,
+                         const std::string& agenda, std::int64_t at);
+
   // Create per-device conversations and send PREFIX WARM so a local model
   // caches Arthur's constitution before the first PTT. Best-effort.
   void warm_prefix();

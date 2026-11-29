@@ -24,32 +24,68 @@ enum CalendarAgenda {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
     let today = calendar.startOfDay(for: now)
-    guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today),
-          let afterTomorrow = calendar.date(byAdding: .day, value: 1, to: tomorrow)
-    else { return unavailable("The calendar could not be read.") }
-
     let asked = day.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     var lines: [String] = []
     lines.append("Time zone \(timeZone.identifier). Today is \(weekday(today, calendar: calendar)).")
 
-    let includeToday = asked.isEmpty || asked == "today" || asked == "both"
-    let includeTomorrow = asked.isEmpty || asked == "tomorrow" || asked == "both"
-    if !asked.isEmpty && asked != "today" && asked != "tomorrow" && asked != "both" {
-      lines.append("Only today and tomorrow are on this Mac.")
+    let offsets = dayOffsets(asked, today: today, calendar: calendar)
+    if offsets == nil {
+      lines.append("Only the next seven days are on this Mac.")
+      return lines.joined(separator: "\n")
     }
 
-    if includeToday {
-      let todays = overlapping(events, start: today, end: tomorrow)
-      lines.append(todayStatus(now: now, events: todays, calendar: calendar))
-      lines.append("Today:")
-      lines.append(contentsOf: list(todays, calendar: calendar))
-    }
-    if includeTomorrow {
-      let tomorrows = overlapping(events, start: tomorrow, end: afterTomorrow)
-      lines.append("Tomorrow:")
-      lines.append(contentsOf: list(tomorrows, calendar: calendar))
+    for offset in offsets ?? [] {
+      guard let start = calendar.date(byAdding: .day, value: offset, to: today),
+            let end = calendar.date(byAdding: .day, value: 1, to: start)
+      else { continue }
+      let slice = overlapping(events, start: start, end: end)
+      if offset == 0 {
+        lines.append(todayStatus(now: now, events: slice, calendar: calendar))
+      }
+      lines.append("\(dayLabel(offset, date: start, calendar: calendar)):")
+      lines.append(contentsOf: list(slice, calendar: calendar))
     }
     return lines.joined(separator: "\n")
+  }
+
+  /// One sentence for the morning briefing. Empty when nothing timed is left.
+  static func nextSpoken(
+    now: Date,
+    timeZone: TimeZone,
+    events: [CalendarEventSnapshot]
+  ) -> String {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    let upcoming = events
+      .filter { !$0.allDay && $0.end > now }
+      .sorted { $0.start < $1.start }
+    guard let next = upcoming.first else { return "" }
+    let name = clip(next.title)
+    if next.start <= now { return "In \(name)." }
+    return "\(name) at \(clock(next.start, calendar: calendar))."
+  }
+
+  private static func dayOffsets(_ asked: String, today: Date, calendar: Calendar) -> [Int]? {
+    if asked.isEmpty || asked == "both" { return [0, 1] }
+    if asked == "today" { return [0] }
+    if asked == "tomorrow" { return [1] }
+    if asked == "week" { return Array(0..<7) }
+    let names = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+    guard let wanted = names.firstIndex(of: asked) else { return nil }
+    let current = calendar.component(.weekday, from: today) - 1
+    let delta = (wanted - current + 7) % 7
+    return [delta]
+  }
+
+  private static func dayLabel(_ offset: Int, date: Date, calendar: Calendar) -> String {
+    if offset == 0 { return "Today" }
+    if offset == 1 { return "Tomorrow" }
+    let formatter = DateFormatter()
+    formatter.calendar = calendar
+    formatter.timeZone = calendar.timeZone
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "EEEE"
+    return formatter.string(from: date)
   }
 
   private static func overlapping(

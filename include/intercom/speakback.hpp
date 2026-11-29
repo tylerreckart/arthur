@@ -27,6 +27,19 @@ std::optional<std::string> speak_text_for(const NotificationEvent& ev,
 std::vector<std::string> devices_for_conversation(
     const std::vector<DeviceSession>& sessions, std::int64_t conversation_id);
 
+// Which completed runs to speak after a restart. More than three timely
+// runs keep the newest three and count the rest as missed.
+struct ReplaySelection {
+  std::vector<NotificationEvent> speak;
+  std::vector<NotificationEvent> silent;
+  int missed = 0;
+  std::int64_t cursor = 0;
+  std::int64_t summary_conversation = 0;
+};
+
+ReplaySelection plan_replay(const std::vector<NotificationEvent>& runs,
+                            std::int64_t now, bool speak_failures);
+
 // Subscribe to Arbiter schedule-run notifications and speak results on the
 // matching Intercom device.
 class Speakback {
@@ -45,11 +58,14 @@ class Speakback {
 
   // Test hook: one notification, no SSE.
   void handle_event(NotificationEvent ev);
+  // Boot hook: replay from the stored cursor, capped, then remember it.
+  void replay_now();
 
   bool running() const { return running_.load(); }
 
  private:
   void loop();
+  void note_cursor(std::int64_t started_at);
   bool replay_since(std::int64_t since);
   std::int64_t conversation_for(const NotificationEvent& ev);
   bool already_spoken(std::int64_t run_id);

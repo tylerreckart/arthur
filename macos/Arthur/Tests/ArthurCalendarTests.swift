@@ -158,6 +158,36 @@ final class ArthurCalendarTests: XCTestCase {
     XCTAssertEqual(result?["isError"] as? Bool, false)
   }
 
+  func testFridayInsideTheWeek() {
+    var calendar = Calendar(identifier: .gregorian)
+    let zone = TimeZone(secondsFromGMT: 0)!
+    calendar.timeZone = zone
+    let now = date(calendar, year: 2026, month: 11, day: 4, hour: 15, minute: 0)
+    let standup = CalendarEventSnapshot(
+      title: "Standup",
+      start: date(calendar, year: 2026, month: 11, day: 4, hour: 9, minute: 0),
+      end: date(calendar, year: 2026, month: 11, day: 4, hour: 9, minute: 15),
+      allDay: false,
+      calendar: ""
+    )
+    let review = CalendarEventSnapshot(
+      title: "Design review",
+      start: date(calendar, year: 2026, month: 11, day: 6, hour: 16, minute: 0),
+      end: date(calendar, year: 2026, month: 11, day: 6, hour: 17, minute: 0),
+      allDay: false,
+      calendar: ""
+    )
+    let text = CalendarAgenda.describe(
+      now: now, timeZone: zone, events: [standup, review], day: "friday")
+    XCTAssertTrue(text.contains("Design review"))
+    XCTAssertFalse(text.contains("Standup"))
+    XCTAssertTrue(text.contains("Friday:"))
+    XCTAssertEqual(
+      CalendarAgenda.nextSpoken(now: now, timeZone: zone, events: [standup, review]),
+      "Design review at 4:00 PM."
+    )
+  }
+
   func testToolHostDropsNotifications() {
     let host = LocalToolHost { _ in "unused" }
     let response = host.respond(to: [

@@ -205,6 +205,7 @@ Handshake: `GET /v1/stream` with `Upgrade: websocket`, `Authorization: Bearer
 | `{"type":"end"}` | Run STT on any PCM not already finished, and speak the reply. An optional `context` object is attached to that turn |
 | `{"type":"text","text":"…"}` | Skip STT. Optional `context` is attached to that turn and is not the heard line |
 | `{"type":"context","context":{…}}` | Remember desk context for the next utterance on this socket. Replaced by a later context frame, and consumed when the turn starts |
+| `{"type":"standing","next","agenda","at"}` | Keep the Mac's day on the device. `next` is one spoken sentence. `agenda` is the week. `at` is unix seconds. A later reasoning turn copies `agenda` into LOCAL CONTEXT as `day`. The morning briefing speaks `next` when `at` is under twelve hours old. An empty `next` and `agenda` clear it. It is not consumed by a turn |
 | `{"type":"cancel"}` | Cancel the current turn if one is active |
 | `{"type":"arm_approval","id"}` | The next yes or no on this device resolves a Mac write. Expires after three minutes |
 | `{"type":"clear_approval"}` | Drop that pending yes or no because the desk already resolved it |

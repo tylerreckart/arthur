@@ -1189,11 +1189,40 @@ std::string with_correction_note(const DeviceSession& prior,
   return note;
 }
 
+struct StandingView {
+  std::string next;
+  std::string agenda;
+};
+
+bool standing_is_fresh(const DeviceSession& session, std::int64_t now) {
+  if (session.standing_at <= 0) return false;
+  if (session.standing_next.empty() && session.standing_agenda.empty()) return false;
+  return session.standing_at > now - 12 * 60 * 60;
+}
+
+StandingView fresh_standing(const SessionStore& sessions, const std::string& prefer,
+                            std::int64_t now) {
+  StandingView newest;
+  std::int64_t newest_at = 0;
+  for (const auto& session : sessions.list()) {
+    if (!standing_is_fresh(session, now)) continue;
+    if (!prefer.empty() && session.device_id == prefer) {
+      return StandingView{session.standing_next, session.standing_agenda};
+    }
+    if (session.standing_at >= newest_at) {
+      newest_at = session.standing_at;
+      newest = StandingView{session.standing_next, session.standing_agenda};
+    }
+  }
+  return newest;
+}
+
 }  // namespace
 
 std::string TurnPipeline::compose_spoken_briefing() {
   std::string joined = briefing_clock_line();
-  if (!config_.fast_path) return joined;
+  if (config_.fast_path) {
+  // Weather, news, and markets follow below when the fast path is on.
 
   auto weather_future = std::async(std::launch::async, [this]() -> std::optional<FastPathResult> {
     if (config_.home.configured() && !config_.home.weather_entity.empty()) {
@@ -1230,6 +1259,14 @@ std::string TurnPipeline::compose_spoken_briefing() {
       joined, piece(weather_future.get(), "No weather just now."),
       piece(news_future.get(), "No headlines just now."),
       piece(markets_future.get(), "No market snapshot just now."));
+  }
+  if (sessions_) {
+    const auto standing = fresh_standing(*sessions_, "", now_unix());
+    if (!standing.next.empty()) {
+      if (joined.empty()) return standing.next;
+      return standing.next + " " + joined;
+    }
+  }
   return joined;
 }
 
@@ -1387,6 +1424,8 @@ bool TurnPipeline::install_conversation(const std::string& device_id,
     s.last_card.clear();
     s.pending_intent.clear();
     s.pending_at = 0;
+    s.local_trail.clear();
+    s.replace_trail = true;
   }
   s.updated_at = now_unix();
   return sessions_->upsert(s, err);
@@ -1415,6 +1454,28 @@ bool TurnPipeline::clear_approval(const std::string& device_id) {
   existing->pending_at = 0;
   existing->updated_at = now_unix();
   return sessions_->upsert(*existing, nullptr);
+}
+
+bool TurnPipeline::remember_standing(const std::string& device_id,
+                                     const std::string& next_line,
+                                     const std::string& agenda,
+                                     std::int64_t at) {
+  if (device_id.empty() || !sessions_) return false;
+  auto clip = [](std::string value, std::size_t cap) {
+    if (value.size() > cap) value.resize(cap);
+    return value;
+  };
+  DeviceSession s;
+  if (auto existing = sessions_->get(device_id)) s = *existing;
+  s.device_id = device_id;
+  s.standing_next = clip(trim(next_line), 240);
+  s.standing_agenda = clip(trim(agenda), 4000);
+  s.standing_at = s.standing_next.empty() && s.standing_agenda.empty()
+                      ? 0
+                      : (at > 0 ? at : now_unix());
+  s.replace_standing = true;
+  s.updated_at = now_unix();
+  return sessions_->upsert(s, nullptr);
 }
 
 bool TurnPipeline::cancel_turn(const std::string& turn_id, std::string* err) {
@@ -1665,9 +1726,11 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
       s.last_turn_id = result.turn_id;
       s.last_user = result.transcript;
       s.last_spoken = line;
+      s.last_fast_path_kind = "approval";
       s.pending_intent.clear();
       s.pending_at = 0;
       s.updated_at = now_unix();
+      s.push_trail = true;
       keep_session(s);
       return finish(result);
     }
@@ -1737,6 +1800,7 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
           s.pending_at = prior_session->pending_at;
         }
         s.updated_at = now_unix();
+        s.push_trail = true;
         keep_session(s);
       }
       return finish(result);
@@ -1804,6 +1868,13 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
       return speak_piece(std::move(section->reply), surface);
     };
 
+    if (sessions_) {
+      const auto standing = fresh_standing(*sessions_, device_id, now_unix());
+      if (!standing.next.empty() && !speak_piece(standing.next, nullptr)) {
+        result.error = err.empty() ? "tts failed" : err;
+        return finish(result);
+      }
+    }
     if (!speak_piece(briefing_clock_line(), nullptr)) {
       result.error = err.empty() ? "tts failed" : err;
       return finish(result);
@@ -1845,6 +1916,7 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
       s.last_fast_path_request = routing_transcript;
       s.last_card = carried_card;
       s.updated_at = now_unix();
+      s.push_trail = true;
       keep_session(s);
     }
     return finish(result);
@@ -1878,6 +1950,7 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
           s.last_user = result.transcript;
           s.last_spoken = spoken_answer;
           s.updated_at = now_unix();
+          s.push_trail = true;
           keep_session(s);
         }
         return finish(result);
@@ -1937,6 +2010,7 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
           s.pending_at = now_unix();
         }
         s.updated_at = now_unix();
+        s.push_trail = true;
         keep_session(s);
       }
       return finish(result);
@@ -1995,6 +2069,7 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
         s.pending_at = now_unix();
       }
       s.updated_at = now_unix();
+      s.push_trail = true;
       keep_session(s);
     }
     return finish(result);
@@ -2013,11 +2088,38 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
                                     : result.transcript;
     arbiter_message = with_correction_note(
         *prior_session, current, repair.kind == RepairKind::Rewrite);
-  } else if (prior_session && bridges_fast_path_kind(prior_session->last_fast_path_kind) &&
-      !prior_session->last_user.empty() && !prior_session->last_spoken.empty()) {
-    // The local answer never entered the Arbiter thread. Attach it on the
-    // next turn whether or not the new request looks like a follow-up.
-    arbiter_message = with_fast_path_context(*prior_session, result.transcript);
+  } else if (prior_session) {
+    const std::string from_trail = voice_context_from_trail(
+        prior_session->local_trail, now_unix(), result.transcript);
+    if (!from_trail.empty()) {
+      arbiter_message = from_trail;
+    } else if (bridges_fast_path_kind(prior_session->last_fast_path_kind) &&
+               !prior_session->last_user.empty() &&
+               !prior_session->last_spoken.empty()) {
+      // The local answer never entered the Arbiter thread. Attach it on the
+      // next turn whether or not the new request looks like a follow-up.
+      arbiter_message = with_fast_path_context(*prior_session, result.transcript);
+    }
+  }
+
+  if (arbiter_) {
+    const std::string facts = arbiter_->memory_block();
+    if (!facts.empty()) arbiter_message.insert(0, facts + "\n");
+  }
+  if (sessions_) {
+    const auto standing = fresh_standing(*sessions_, device_id, now_unix());
+    if (!standing.agenda.empty()) {
+      bool have_day = false;
+      for (const auto& source : client_context.sources) {
+        if (source.name == "day") have_day = true;
+      }
+      if (!have_day) {
+        if (client_context.sources.size() >= 8) client_context.sources.pop_back();
+        client_context.sources.insert(client_context.sources.begin(),
+                                      ClientContext::Source{"day", standing.agenda});
+      }
+    }
+    result.client_context_sources = static_cast<int>(client_context.sources.size());
   }
 
   {
@@ -2407,6 +2509,10 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
   if (!card_follow_kind.empty()) {
     s.last_fast_path_kind = card_follow_kind;
     s.last_fast_path_request = card_follow_request;
+  }
+  if (arb_state.done_ok && arb_state.streamed) {
+    s.local_trail.clear();
+    s.replace_trail = true;
   }
   s.updated_at = now_unix();
   keep_session(s);

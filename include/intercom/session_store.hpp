@@ -4,6 +4,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 struct sqlite3;
@@ -26,7 +27,27 @@ struct DeviceSession {
   std::int64_t updated_at = 0;
   // Unused. The column stays so databases written by older builds still open.
   std::string person_id;
+  // Last three local replies that never entered the Arbiter transcript.
+  std::string local_trail;
+  // Mac agenda held across turns. `standing_at` is unix seconds.
+  std::string standing_next;
+  std::string standing_agenda;
+  std::int64_t standing_at = 0;
+  // Not stored. upsert keeps the previous trail unless one of these is set.
+  bool push_trail = false;
+  bool replace_trail = false;
+  bool replace_standing = false;
 };
+
+// Append one local exchange and keep the newest three.
+std::string append_local_trail(std::string_view existing, std::string_view user,
+                               std::string_view spoken, std::string_view kind,
+                               std::int64_t at);
+
+// Private VOICE CONTEXT for entries newer than fifteen minutes.
+// Empty when nothing in the trail is still fresh.
+std::string voice_context_from_trail(std::string_view trail, std::int64_t now,
+                                     std::string_view current);
 
 // One unsent speak-back utterance. `id` is the SQLite row.
 struct SpeakbackItem {
@@ -80,6 +101,10 @@ class SessionStore {
   // Civil day (YYYYMMDD) a proactive utterance was spoken. 0 if never.
   bool mark_day(const std::string& key, int day, std::string* err);
   int marked_day(const std::string& key) const;
+
+  // Integer cursor that survives restart. 0 when the key is missing.
+  std::int64_t state(const std::string& key) const;
+  bool set_state(const std::string& key, std::int64_t value, std::string* err);
 
   std::vector<SpeakbackItem> list_speakback(const std::string& device_id) const;
   std::size_t count_speakback(const std::string& device_id) const;
