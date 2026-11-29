@@ -152,9 +152,19 @@ struct ComposerBar: View {
         stagedChips
       }
       composerRow
+        #if !os(macOS)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        #endif
     }
+    #if os(macOS)
     .padding(.horizontal, 12)
     .padding(.vertical, 8)
+    #else
+    .padding(.horizontal, 4)
+    .padding(.vertical, 4)
+    #endif
     .onDrop(of: [.fileURL], isTargeted: nil) { providers in
       model.takeDroppedProviders(providers)
       return true
@@ -174,6 +184,22 @@ struct ComposerBar: View {
         model.stageImported(urls)
       }
     }
+    #endif
+  }
+
+  private var askPrompt: String {
+    #if os(macOS)
+    model.quietTextMode ? "Ask Arthur — Space types" : "Ask Arthur"
+    #else
+    "Message"
+    #endif
+  }
+
+  private var askFieldHeight: CGFloat {
+    #if os(macOS)
+    22
+    #else
+    36
     #endif
   }
 
@@ -223,14 +249,14 @@ struct ComposerBar: View {
           TextField(
             "Ask Arthur",
             text: $model.draft,
-            prompt: Text(model.quietTextMode ? "Ask Arthur — Space types" : "Ask Arthur"),
+            prompt: Text(askPrompt),
             axis: .vertical
           )
           .textFieldStyle(.plain)
           .font(.body)
-          .lineLimit(1...8)
+          .lineLimit(1...6)
           .focused($typing)
-          .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
+          .frame(maxWidth: .infinity, minHeight: askFieldHeight, alignment: .leading)
           .accessibilityLabel("Ask Arthur")
         }
       }
@@ -358,10 +384,11 @@ struct ComposerStop: View {
       Label("Stop", systemImage: "stop.fill")
             #if os(macOS)
             .foregroundColor(Color(.controlBackgroundColor))
+            .padding(5)
             #else
             .foregroundColor(Color(.systemBackground))
+            .frame(minWidth: 44, minHeight: 44)
             #endif
-            .padding(5)
     }
     .buttonStyle(.plain)
     .buttonBorderShape(.capsule)
@@ -383,12 +410,14 @@ struct ComposerCircle: View {
   var body: some View {
     Button(action: action) {
       Image(systemName: systemImage)
+            .font(.body.weight(.semibold))
             #if os(macOS)
             .foregroundColor(Color(.controlBackgroundColor))
+            .padding(5)
             #else
             .foregroundColor(Color(.systemBackground))
+            .frame(width: 44, height: 44)
             #endif
-            .padding(5)
     }
     .buttonStyle(.plain)
     .buttonBorderShape(.capsule)
@@ -462,10 +491,21 @@ struct TranscriptClusterView: View {
 }
 
 struct UserCopy: View {
+  #if !os(macOS)
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  #endif
   let texts: [String]
   var speakerName = ""
   var liveLast = false
   var onEdit: (String) -> Void
+
+  private var userInset: CGFloat {
+    #if os(macOS)
+    72
+    #else
+    horizontalSizeClass == .compact ? 36 : 72
+    #endif
+  }
 
   private var caption: String {
     if liveLast { return "You · …" }
@@ -500,7 +540,7 @@ struct UserCopy: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .trailing)
-    .padding(.leading, 72)
+    .padding(.leading, userInset)
     .animation(.easeOut(duration: 0.2), value: liveLast)
     .accessibilityElement(children: .combine)
     .accessibilityLabel(liveLast ? "You, listening" : "\(caption), \(texts.joined(separator: " "))")

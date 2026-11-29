@@ -19,6 +19,16 @@ enum ArthurTheme {
 }
 
 extension View {
+  /// Sheets on iPhone and iPad show a grabber so they can be pulled down.
+  @ViewBuilder
+  func touchSheet() -> some View {
+    #if os(macOS)
+    self
+    #else
+    self.presentationDragIndicator(.visible)
+    #endif
+  }
+
   /// Liquid Glass plate for a card that floats on the desk or droplet.
   /// The system draws the edge, so this does not add a fill or stroke.
   /// `tint` washes the glass with a card color. It is not a second fill.
