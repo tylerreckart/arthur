@@ -18,10 +18,14 @@ struct SettingsView: View {
           LabeledContent("Address") {
             Text(model.config.httpAddress)
               .font(.system(.body, design: .monospaced))
+              .lineLimit(1)
+              .minimumScaleFactor(0.6)
           }
           LabeledContent("Socket") {
             Text(model.config.socketAddress)
               .font(.system(.body, design: .monospaced))
+              .lineLimit(1)
+              .minimumScaleFactor(0.6)
           }
           LabeledContent("Status") {
             Text(connectionStatus)

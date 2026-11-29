@@ -29,6 +29,9 @@ jobs:
           -scheme Arthur
           -destination "platform=macOS"
           -derivedDataPath macos/Arthur/build
+          CODE_SIGN_STYLE=Manual
+          CODE_SIGN_IDENTITY=-
+          DEVELOPMENT_TEAM=
       - name: Build for iPhone and iPad
         run: >
           xcodebuild build
@@ -36,3 +39,6 @@ jobs:
           -scheme Arthur
           -destination "generic/platform=iOS Simulator"
           -derivedDataPath macos/Arthur/build-ios
+          CODE_SIGN_STYLE=Manual
+          CODE_SIGN_IDENTITY=-
+          DEVELOPMENT_TEAM=

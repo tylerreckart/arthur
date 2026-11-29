@@ -12,11 +12,20 @@ struct ContentView: View {
   @State private var suppressScrollTracking = false
   @State private var seededClusterIDs = false
   @State private var knownClusterIDs: Set<UUID> = []
+  #if os(macOS)
   @State private var showReturnHint = false
   @State private var didShowReturnHint = false
-  @State private var columnVisibility: NavigationSplitViewVisibility = .detailOnly
+  #endif
+  @State private var columnVisibility: NavigationSplitViewVisibility = {
+    #if os(macOS)
+    .detailOnly
+    #else
+    .automatic
+    #endif
+  }()
   #if !os(macOS)
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   #endif
 
   private static let bottomAnchor = "bottom"
@@ -26,22 +35,30 @@ struct ContentView: View {
   var body: some View {
     @Bindable var model = model
     NavigationSplitView(columnVisibility: $columnVisibility) {
-      ConversationSidebar()
+      ConversationSidebar(onOpen: revealConversation)
     } detail: {
       detailColumn
     }
+    #if !os(macOS)
+    .navigationSplitViewStyle(.balanced)
+    #endif
     .onChange(of: typing) { _, on in
       model.composerFocused = on
+      #if os(macOS)
       if on, !didShowReturnHint {
         showReturnHint = true
         didShowReturnHint = true
       }
       if !on { showReturnHint = false }
+      #endif
     }
     .onAppear {
+      #if os(macOS)
       if model.sidebarOpen { columnVisibility = .doubleColumn }
       focusComposerIfAllowed()
+      #endif
     }
+    #if os(macOS)
     .onChange(of: columnVisibility) { _, visibility in
       let open = visibility != .detailOnly
       if model.sidebarOpen != open { model.sidebarOpen = open }
@@ -50,8 +67,9 @@ struct ContentView: View {
       let target: NavigationSplitViewVisibility = open ? .doubleColumn : .detailOnly
       if columnVisibility != target { columnVisibility = target }
     }
+    #endif
     .onChange(of: model.composerFocusToken) { _, _ in
-      focusComposerIfAllowed()
+      focusComposerIfAllowed(forced: true)
     }
     .onChange(of: model.holding) { _, holding in
       if !holding { focusComposerIfAllowed() }
@@ -91,61 +109,35 @@ struct ContentView: View {
         .id(model.activeConversationId)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-    .navigationTitle("Arthur")
+    .navigationTitle(chatTitle)
+    #if !os(macOS)
+    .navigationBarTitleDisplayMode(.inline)
+    #endif
     .toolbar {
+      ToolbarItem(placement: .primaryAction) {
+        newConversationButton
+      }
       #if !os(macOS)
-      ToolbarItem(placement: .topBarLeading) {
-        Button {
-          model.sidebarOpen.toggle()
-        } label: {
-          Label("Conversations", systemImage: "sidebar.left")
+      if horizontalSizeClass == .compact {
+        ToolbarItem(placement: .primaryAction) {
+          phoneMoreMenu
         }
+      } else {
+        ToolbarItem(placement: .primaryAction) {
+          activityButton
+        }
+        ToolbarItem(placement: .primaryAction) {
+          moreMenu
+        }
+      }
+      #else
+      ToolbarItem(placement: .primaryAction) {
+        activityButton
+      }
+      ToolbarItem(placement: .primaryAction) {
+        moreMenu
       }
       #endif
-      ToolbarItem(placement: .primaryAction) {
-        Button {
-          model.newConversation()
-        } label: {
-          Label("New conversation", systemImage: "square.and.pencil")
-        }
-        .disabled(!model.canStartConversation || model.conversationIsEmpty)
-        .keyboardShortcut("n", modifiers: .command)
-      }
-      ToolbarItem(placement: .primaryAction) {
-        Button {
-          model.activityOpen = true
-        } label: {
-          Label("Activity", systemImage: "checklist")
-        }
-        .keyboardShortcut("a", modifiers: [.command, .shift])
-        .badge(model.attentionCount > 0 ? Text("\(model.attentionCount)") : nil)
-      }
-      ToolbarItem(placement: .primaryAction) {
-        Menu {
-          Button {
-            model.soundOn.toggle()
-          } label: {
-            Label(
-              model.soundOn ? "Sound on" : "Sound off",
-              systemImage: model.soundOn ? "speaker.wave.2" : "speaker.slash"
-            )
-          }
-          Button {
-            model.memoryOpen = true
-          } label: {
-            Label("Memory", systemImage: "text.book.closed")
-          }
-          Button {
-            model.subAgentsOpen = true
-          } label: {
-            Label("Sub agents", systemImage: "person.2")
-          }
-          Divider()
-          Button("Settings…") { model.settingsOpen = true }
-        } label: {
-          Label("More", systemImage: "ellipsis.circle")
-        }
-      }
     }
     .safeAreaBar(edge: .bottom) {
       VStack(alignment: .leading, spacing: 8) {
@@ -156,36 +148,171 @@ struct ContentView: View {
         }
         ComposerBar(
           typing: $typing,
-          showReturnHint: showReturnHint && !model.holding
+          showReturnHint: macReturnHint
         )
       }
-      .padding(.horizontal, 16)
+      .padding(.horizontal, 12)
+      #if os(macOS)
       .padding(.bottom, 12)
+      #else
+      .padding(.bottom, horizontalSizeClass == .compact ? 4 : 8)
+      #endif
       .padding(.top, 2)
     }
     .sheet(isPresented: $model.memoryOpen) {
       MemoryDesk()
         .environment(model)
+        .touchSheet()
     }
     .sheet(isPresented: $model.subAgentsOpen) {
       SubAgentDesk()
         .environment(model)
+        .touchSheet()
     }
     .sheet(isPresented: $model.activityOpen) {
       ActivityPanel()
         .environment(model)
+        .touchSheet()
     }
     .sheet(isPresented: $model.settingsOpen) {
       SettingsView()
         .environment(model)
+        .touchSheet()
     }
   }
 
-  private func focusComposerIfAllowed() {
+  /// On the Mac the composer is ready as soon as the window is. On iPhone and
+  /// iPad the keyboard stays down until the person taps the field.
+  private func focusComposerIfAllowed(forced: Bool = false) {
     guard !model.holding, !model.settingsOpen else { return }
+    #if os(macOS)
     model.composerFocused = true
     typing = true
+    #else
+    guard forced else { return }
+    model.composerFocused = true
+    typing = true
+    #endif
   }
+
+  /// iPhone shows the conversation full screen. iPad keeps the list beside it.
+  private func revealConversation() {
+    #if !os(macOS)
+    if horizontalSizeClass == .compact {
+      columnVisibility = .detailOnly
+    }
+    #endif
+  }
+
+  private var macReturnHint: Bool {
+    #if os(macOS)
+    showReturnHint && !model.holding
+    #else
+    false
+    #endif
+  }
+
+  private var transcriptInset: CGFloat {
+    #if os(macOS)
+    22
+    #else
+    horizontalSizeClass == .compact ? 16 : 28
+    #endif
+  }
+
+  private var chatTitle: String {
+    #if os(macOS)
+    "Arthur"
+    #else
+    model.conversations.first { $0.id == model.activeConversationId }?.title ?? "Arthur"
+    #endif
+  }
+
+  private var newConversationButton: some View {
+    Button {
+      model.newConversation()
+    } label: {
+      Label("New conversation", systemImage: "square.and.pencil")
+    }
+    .disabled(!model.canStartConversation || model.conversationIsEmpty)
+    .keyboardShortcut("n", modifiers: .command)
+  }
+
+  private var activityButton: some View {
+    Button {
+      model.activityOpen = true
+    } label: {
+      Label("Activity", systemImage: "checklist")
+    }
+    .keyboardShortcut("a", modifiers: [.command, .shift])
+    .badge(model.attentionCount > 0 ? Text("\(model.attentionCount)") : nil)
+  }
+
+  private var moreMenu: some View {
+    Menu {
+      Button {
+        model.soundOn.toggle()
+      } label: {
+        Label(
+          model.soundOn ? "Sound on" : "Sound off",
+          systemImage: model.soundOn ? "speaker.wave.2" : "speaker.slash"
+        )
+      }
+      Button {
+        model.memoryOpen = true
+      } label: {
+        Label("Memory", systemImage: "text.book.closed")
+      }
+      Button {
+        model.subAgentsOpen = true
+      } label: {
+        Label("Sub agents", systemImage: "person.2")
+      }
+      Divider()
+      Button("Settings…") { model.settingsOpen = true }
+    } label: {
+      Label("More", systemImage: "ellipsis.circle")
+    }
+  }
+
+  #if !os(macOS)
+  /// Phone bar: new conversation, and everything else in one menu.
+  private var phoneMoreMenu: some View {
+    Menu {
+      Button {
+        model.activityOpen = true
+      } label: {
+        Label(
+          model.attentionCount > 0 ? "Activity (\(model.attentionCount))" : "Activity",
+          systemImage: "checklist"
+        )
+      }
+      Button {
+        model.soundOn.toggle()
+      } label: {
+        Label(
+          model.soundOn ? "Sound on" : "Sound off",
+          systemImage: model.soundOn ? "speaker.wave.2" : "speaker.slash"
+        )
+      }
+      Button {
+        model.memoryOpen = true
+      } label: {
+        Label("Memory", systemImage: "text.book.closed")
+      }
+      Button {
+        model.subAgentsOpen = true
+      } label: {
+        Label("Sub agents", systemImage: "person.2")
+      }
+      Divider()
+      Button("Settings…") { model.settingsOpen = true }
+    } label: {
+      Label("More", systemImage: "ellipsis.circle")
+    }
+    .badge(model.attentionCount > 0 ? Text("\(model.attentionCount)") : nil)
+  }
+  #endif
 
   @ViewBuilder
   private var transcript: some View {
@@ -232,10 +359,13 @@ struct ContentView: View {
             }
             Color.clear.frame(height: 1).id(Self.bottomAnchor)
           }
-          .padding(.horizontal, 22)
+          .padding(.horizontal, transcriptInset)
           .padding(.top, 12)
           .padding(.bottom, 10)
         }
+        #if !os(macOS)
+        .scrollDismissesKeyboard(.interactively)
+        #endif
         .defaultScrollAnchor(.bottom, for: .initialOffset)
         .defaultScrollAnchor(followLiveEdge ? .bottom : nil, for: .sizeChanges)
         .onAppear { seedClusterIDsIfNeeded() }
@@ -419,9 +549,17 @@ struct ContentView: View {
       return model.handsFree ? "Pause when you're done" : "Release to send"
     default:
       if model.quietTextMode {
+        #if os(macOS)
         return "Type below — Space won’t talk"
+        #else
+        return "Type below. The microphone stays quiet until you hold it."
+        #endif
       }
+      #if os(macOS)
       return "Click the droplet, or \(model.pttHotkey.display)"
+      #else
+      return "Hold the microphone, or type below"
+      #endif
     }
   }
   @ViewBuilder
