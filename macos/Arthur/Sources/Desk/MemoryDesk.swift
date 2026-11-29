@@ -106,7 +106,9 @@ struct MemoryDesk: View {
       .onAppear { model.loadDesk() }
       .onChange(of: model.memoryQuery) { _, _ in model.loadDesk() }
     }
+    #if os(macOS)
     .frame(minWidth: 520, minHeight: 560)
+    #endif
   }
 
   private func dateBinding(_ id: Int) -> Binding<Date> {

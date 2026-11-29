@@ -1,5 +1,8 @@
 import Foundation
 import SQLite3
+#if !os(macOS)
+import UIKit
+#endif
 
 struct DeviceSession: Identifiable, Hashable {
   var id: String { deviceId }
@@ -27,6 +30,7 @@ enum ConfigStore {
   private static let wakeWordKey = "arthur.wakeWord"
   private static let wakeFalseAcceptsKey = "arthur.wakeFalseAccepts"
   private static let macToolsKey = "arthur.macTools"
+  private static let installIdKey = "arthur.installId"
 
   static func load() -> ClientConfig {
     let path = resolvedConfigPath()
@@ -47,7 +51,7 @@ enum ConfigStore {
       wsPort: resolved.wsPort,
       tls: resolved.tls,
       deviceToken: resolved.deviceToken,
-      deviceId: resolved.deviceId,
+      deviceId: installDeviceId(resolved.deviceId),
       sessionDb: sessionDb,
       sampleRate: sampleRate
     )
@@ -318,4 +322,35 @@ enum ConfigStore {
   private static func draftURL() -> URL {
     supportDirectory().appendingPathComponent("draft.txt")
   }
+
+  /// The Mac keeps the build's device id. iPhone and iPad persist their own
+  /// so three desks are three conversations on one Intercom.
+  private static func installDeviceId(_ configured: String) -> String {
+    #if os(macOS)
+    return configured
+    #else
+    let idiom = UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
+    let token = installToken()
+    let base = configured.trimmingCharacters(in: .whitespacesAndNewlines)
+    if base.contains(token) { return base }
+    if base.isEmpty || base == "mac-arthur" {
+      return "\(idiom)-arthur-\(token)"
+    }
+    return "\(base)-\(idiom)-\(token)"
+    #endif
+  }
+
+  #if !os(macOS)
+  private static func installToken() -> String {
+    let defaults = UserDefaults.standard
+    if let existing = defaults.string(forKey: installIdKey),
+       existing.count == 8,
+       existing.allSatisfy({ $0.isHexDigit }) {
+      return existing
+    }
+    let token = String(UUID().uuidString.prefix(8)).lowercased()
+    defaults.set(token, forKey: installIdKey)
+    return token
+  }
+  #endif
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the Xcode project and leaves Arthur.app in dist/, ad-hoc signed.
+# Builds the Mac app and leaves Arthur.app in dist/, ad-hoc signed.
+# iPhone and iPad use the same project. Pick an iOS Simulator destination in Xcode.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"

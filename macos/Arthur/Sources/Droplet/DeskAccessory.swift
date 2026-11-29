@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import Carbon
 import SwiftUI
@@ -729,3 +730,4 @@ private final class HoldTalkMenuView: NSView {
     _ = tracking
   }
 }
+#endif

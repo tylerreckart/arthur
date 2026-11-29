@@ -1,6 +1,8 @@
-import AppKit
 import AVFoundation
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 struct ContentView: View {
   @Environment(AppModel.self) private var model
@@ -13,6 +15,9 @@ struct ContentView: View {
   @State private var showReturnHint = false
   @State private var didShowReturnHint = false
   @State private var columnVisibility: NavigationSplitViewVisibility = .detailOnly
+  #if !os(macOS)
+  @Environment(\.scenePhase) private var scenePhase
+  #endif
 
   private static let bottomAnchor = "bottom"
   /// Distance from the live edge before we stop pinning (points).
@@ -60,10 +65,16 @@ struct ContentView: View {
       followLiveEdge = true
       scrolledAway = false
     }
+    #if os(macOS)
     .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
       guard let window = note.object as? NSWindow, window.isKeyWindow else { return }
       focusComposerIfAllowed()
     }
+    #else
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active { focusComposerIfAllowed() }
+    }
+    #endif
   }
 
   private var detailColumn: some View {
@@ -82,6 +93,15 @@ struct ContentView: View {
     }
     .navigationTitle("Arthur")
     .toolbar {
+      #if !os(macOS)
+      ToolbarItem(placement: .topBarLeading) {
+        Button {
+          model.sidebarOpen.toggle()
+        } label: {
+          Label("Conversations", systemImage: "sidebar.left")
+        }
+      }
+      #endif
       ToolbarItem(placement: .primaryAction) {
         Button {
           model.newConversation()

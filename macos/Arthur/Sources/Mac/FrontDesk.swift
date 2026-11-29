@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import ApplicationServices
 import Foundation
@@ -65,3 +66,4 @@ enum FrontDesk {
     return value as? String ?? ""
   }
 }
+#endif

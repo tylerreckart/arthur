@@ -24,9 +24,11 @@
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Arthur can notify you when a scheduled reminder is spoken and the window is in the background.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Arthur reads today’s and tomorrow’s events on this Mac when you allow it, to answer questions about your schedule.</string>
+	<string>Arthur reads today’s and tomorrow’s events on this device when you allow it, to answer questions about your schedule.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Arthur reads today’s and tomorrow’s events on this Mac when you allow it, to answer questions about your schedule.</string>
+	<string>Arthur reads today’s and tomorrow’s events on this device when you allow it, to answer questions about your schedule.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Arthur talks to the Intercom on your network.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Arthur adds or completes a reminder on this Mac only after you approve it.</string>
 	<key>NSRemindersUsageDescription</key>
@@ -36,7 +38,7 @@
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Arthur creates a Mail draft only after you approve it, and can delete that draft if you undo.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Arthur listens on this Mac for the name “Arthur” when Wake word is on. Push to talk does not use speech recognition.</string>
+	<string>Arthur listens on this device for the name “Arthur” when Wake word is on. Push to talk does not use speech recognition.</string>
 	<key>NSFocusStatusUsageDescription</key>
 	<string>Arthur checks Focus and Do Not Disturb so scheduled speech and the morning briefing stay quiet while you are in Focus.</string>
 </dict>

@@ -1,4 +1,3 @@
-import AppKit
 import AVFoundation
 import Foundation
 import Intents
@@ -58,7 +57,7 @@ extension AppModel {
     let group = DispatchGroup()
     let lock = NSLock()
     var urls: [URL] = []
-    var images: [NSImage] = []
+    var images: [ArthurImage] = []
     for provider in fileProviders {
       group.enter()
       provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier) { item, _ in
@@ -81,7 +80,7 @@ extension AppModel {
       group.enter()
       provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
         defer { group.leave() }
-        guard let data, let image = NSImage(data: data) else { return }
+        guard let data, let image = ArthurImage(data: data) else { return }
         lock.lock()
         images.append(image)
         lock.unlock()
@@ -105,6 +104,16 @@ extension AppModel {
         self.addStaged(staged)
       }
     }
+  }
+
+  func stageImported(_ urls: [URL]) {
+    var staged: [StagedFile] = []
+    for url in urls.prefix(3) {
+      let access = url.startAccessingSecurityScopedResource()
+      defer { if access { url.stopAccessingSecurityScopedResource() } }
+      if let file = FileInbox.load(url: url) { staged.append(file) }
+    }
+    addStaged(staged)
   }
 
   func addStaged(_ files: [StagedFile]) {

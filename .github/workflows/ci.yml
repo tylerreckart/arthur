@@ -29,3 +29,10 @@ jobs:
           -scheme Arthur
           -destination "platform=macOS"
           -derivedDataPath macos/Arthur/build
+      - name: Build for iPhone and iPad
+        run: >
+          xcodebuild build
+          -project macos/Arthur/Arthur.xcodeproj
+          -scheme Arthur
+          -destination "generic/platform=iOS Simulator"
+          -derivedDataPath macos/Arthur/build-ios

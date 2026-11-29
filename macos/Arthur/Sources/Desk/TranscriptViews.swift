@@ -1,6 +1,6 @@
-import AppKit
 import AVFoundation
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct TranscriptScrollEdge: Equatable {
   var height: CGFloat
@@ -140,6 +140,9 @@ struct ComposerBar: View {
   @Environment(AppModel.self) private var model
   @FocusState.Binding var typing: Bool
   var showReturnHint = false
+  #if !os(macOS)
+  @State private var importingFile = false
+  #endif
 
   var body: some View {
     @Bindable var model = model
@@ -159,6 +162,33 @@ struct ComposerBar: View {
     .onPasteCommand(of: [.fileURL, .image]) { providers in
       model.takeDroppedProviders(providers)
     }
+    #if !os(macOS)
+    .fileImporter(
+      isPresented: $importingFile,
+      allowedContentTypes: [.item],
+      allowsMultipleSelection: true
+    ) { result in
+      if case .success(let urls) = result {
+        model.stageImported(urls)
+      }
+    }
+    #endif
+  }
+
+  private var talkHelp: String {
+    #if os(macOS)
+    "Tap to talk · hold to talk · \(model.pttHotkey.display)"
+    #else
+    "Tap to talk · hold to talk"
+    #endif
+  }
+
+  private var talkHint: String {
+    #if os(macOS)
+    "Tap to talk hands-free, or hold to talk. \(model.pttHotkey.display) does the same."
+    #else
+    "Tap to talk hands-free, or hold the microphone to talk."
+    #endif
   }
 
   private var composerRow: some View {
@@ -167,6 +197,7 @@ struct ComposerBar: View {
       if model.holding {
         listeningAffordance
       } else {
+        #if os(macOS)
         if model.screenLook {
             ComposerCircle(systemImage: "laptopcomputer", enabled: model.canTalk) {
             model.lookAtScreen()
@@ -174,6 +205,13 @@ struct ComposerBar: View {
           .help("Look at the screen once, then ask")
           .accessibilityLabel("Look at the screen")
         }
+        #else
+        ComposerCircle(systemImage: "paperclip", enabled: model.canTalk) {
+          importingFile = true
+        }
+        .help("Attach a file")
+        .accessibilityLabel("Attach a file")
+        #endif
         VStack(alignment: .leading, spacing: 3) {
           if showReturnHint {
             Text("Return to send · Shift-Return for a new line")
@@ -219,9 +257,9 @@ struct ComposerBar: View {
         ? "Pause when you're done"
         : (model.holding
           ? "Release to send"
-          : "Tap to talk · hold to talk · \(model.pttHotkey.display)"))
+          : talkHelp))
       .accessibilityLabel(model.handsFree ? "Listening" : (model.holding ? "Release" : "Talk"))
-      .accessibilityHint("Tap to talk hands-free, or hold to talk. \(model.pttHotkey.display) does the same.")
+      .accessibilityHint(talkHint)
       .simultaneousGesture(
         DragGesture(minimumDistance: 0)
           .onChanged { _ in
@@ -316,7 +354,11 @@ struct ComposerStop: View {
   var body: some View {
     Button(action: action) {
       Label("Stop", systemImage: "stop.fill")
+            #if os(macOS)
             .foregroundColor(Color(.controlBackgroundColor))
+            #else
+            .foregroundColor(Color(.systemBackground))
+            #endif
             .padding(5)
     }
     .buttonStyle(.plain)
@@ -339,7 +381,11 @@ struct ComposerCircle: View {
   var body: some View {
     Button(action: action) {
       Image(systemName: systemImage)
+            #if os(macOS)
             .foregroundColor(Color(.controlBackgroundColor))
+            #else
+            .foregroundColor(Color(.systemBackground))
+            #endif
             .padding(5)
     }
     .buttonStyle(.plain)

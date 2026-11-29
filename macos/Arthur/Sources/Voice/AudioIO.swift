@@ -55,7 +55,7 @@ final class AudioIO: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
 
   static func availableInputs() -> [MicInput] {
     let discovery = AVCaptureDevice.DiscoverySession(
-      deviceTypes: [.microphone],
+      deviceTypes: [Self.microphoneType],
       mediaType: .audio,
       position: .unspecified
     )
@@ -72,7 +72,7 @@ final class AudioIO: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
   static func captureDevice(preferredID: String) -> AVCaptureDevice? {
     if !preferredID.isEmpty {
       let discovery = AVCaptureDevice.DiscoverySession(
-        deviceTypes: [.microphone],
+        deviceTypes: [microphoneType],
         mediaType: .audio,
         position: .unspecified
       )
@@ -103,6 +103,7 @@ final class AudioIO: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
 
   func startPlayback() throws {
     if playEngine.isRunning { return }
+    prepareSession()
     playEngine.attach(player)
     playEngine.connect(player, to: playEngine.mainMixerNode, format: playFormat)
     playEngine.prepare()
@@ -202,9 +203,13 @@ final class AudioIO: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
     loggedConvertFailure = false
     engineSourceKey = ""
     engineConverter = nil
+    prepareSession()
     guard let device = Self.captureDevice(preferredID: preferredDeviceID) else {
       throw NSError(domain: "Arthur", code: 1, userInfo: [NSLocalizedDescriptionKey: "no microphone"])
     }
+    #if !os(macOS)
+    session.automaticallyConfiguresApplicationAudioSession = false
+    #endif
     session.beginConfiguration()
     for input in session.inputs { session.removeInput(input) }
     if !session.outputs.contains(where: { $0 === micOutput }) {
@@ -284,9 +289,28 @@ final class AudioIO: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
     onCapture?(pcm)
   }
 
+  /// iPhone and iPad need a play-and-record session before capture or speech.
+  private func prepareSession() {
+    #if !os(macOS)
+    let session = AVAudioSession.sharedInstance()
+    try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetoothHFP])
+    try? session.setActive(true)
+    #endif
+  }
+
+  /// Built-in and external microphones. `.microphone` is the Mac discovery type.
+  private static var microphoneType: AVCaptureDevice.DeviceType {
+    #if os(macOS)
+    .microphone
+    #else
+    .builtInMicrophone
+    #endif
+  }
+
   /// Hardware mute on the default input. An app-level mute is separate and
   /// is cleared when a turn the user started is already underway.
   static func inputHardwareMuted() -> Bool {
+    #if os(macOS)
     var device = AudioDeviceID(0)
     var size = UInt32(MemoryLayout<AudioDeviceID>.size)
     var address = AudioObjectPropertyAddress(
@@ -305,6 +329,9 @@ final class AudioIO: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
       return false
     }
     return muted != 0
+    #else
+    return false
+    #endif
   }
 
   func setWakeWanted(_ on: Bool) {

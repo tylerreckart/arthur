@@ -1,3 +1,4 @@
+#if os(macOS)
 import Darwin
 import Foundation
 
@@ -256,3 +257,21 @@ final class StdioMcpTransport: McpTransport {
     }
   }
 }
+#else
+import Foundation
+
+/// A local process is a Mac tool. iPhone and iPad connect to remote MCP servers.
+final class StdioMcpTransport: McpTransport {
+  init(command: String, args: [String], env: [String: String]) {}
+
+  func request(method: String, params: [String: Any]?) async throws -> [String: Any] {
+    throw McpClientError.failedToStart("A local command runs on the Mac.")
+  }
+
+  func notify(method: String, params: [String: Any]?) async throws {
+    throw McpClientError.failedToStart("A local command runs on the Mac.")
+  }
+
+  func close() async {}
+}
+#endif

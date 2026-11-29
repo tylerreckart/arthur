@@ -1,10 +1,14 @@
-import AppKit
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 enum ArthurTheme {
   /// Droplet and card colors. The window uses the system appearance.
   static let accent = Color.white
+  #if os(macOS)
   static let accentNSColor = NSColor.white
+  #endif
   static let ink = Color.black
   static let paper = Color.white.opacity(0.92)
   static let mute = Color.white.opacity(0.55)

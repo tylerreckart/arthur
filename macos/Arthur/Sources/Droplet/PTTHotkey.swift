@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import Carbon
 
@@ -76,3 +77,4 @@ struct PTTHotkey: Hashable, Identifiable {
     ConfigStore.savePTTHotkey(keyCode: keyCode, modifiers: modifierFlags.intersection(Self.pttMask).rawValue)
   }
 }
+#endif

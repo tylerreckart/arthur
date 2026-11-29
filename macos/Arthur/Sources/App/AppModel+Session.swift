@@ -1,5 +1,9 @@
-import AppKit
 import AVFoundation
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import Intents
 import SwiftUI
@@ -32,8 +36,14 @@ extension AppModel {
       Task { @MainActor in self?.publishStanding() }
     }
     if activeObserver == nil {
+      let becameActive: Notification.Name
+      #if os(macOS)
+      becameActive = NSApplication.didBecomeActiveNotification
+      #else
+      becameActive = UIApplication.didBecomeActiveNotification
+      #endif
       activeObserver = NotificationCenter.default.addObserver(
-        forName: NSApplication.didBecomeActiveNotification,
+        forName: becameActive,
         object: nil,
         queue: .main
       ) { [weak self] _ in
@@ -50,7 +60,9 @@ extension AppModel {
     healthTimer = nil
     reconnectWork?.cancel()
     reconnectWork = nil
+    #if os(macOS)
     if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+    #endif
     keyMonitor = nil
     audio.stopCapture()
     audio.stopPlayback()

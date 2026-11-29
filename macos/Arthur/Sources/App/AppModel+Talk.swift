@@ -1,5 +1,9 @@
-import AppKit
 import AVFoundation
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import Intents
 import SwiftUI
@@ -49,7 +53,12 @@ extension AppModel {
       ]
       for raw in urls {
         guard let url = URL(string: raw) else { continue }
+        #if os(macOS)
         if NSWorkspace.shared.open(url) { return }
+        #else
+        UIApplication.shared.open(url)
+        return
+        #endif
       }
       return
     }
