@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import EventKit
 import Foundation
@@ -452,3 +453,4 @@ enum MacDesk {
     case openApp(String)
   }
 }
+#endif

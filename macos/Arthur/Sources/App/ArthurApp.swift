@@ -1,9 +1,15 @@
-import AppKit
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 @main
 struct ArthurApp: App {
+  #if os(macOS)
   @NSApplicationDelegateAdaptor(ArthurAppDelegate.self) private var appDelegate
+  #endif
   @State private var model = AppModel()
 
   var body: some Scene {
@@ -11,14 +17,22 @@ struct ArthurApp: App {
     WindowGroup("Arthur", id: "main") {
       ArthurWindowRoot()
         .environment(model)
+        #if os(macOS)
         .frame(minWidth: 440, minHeight: 520)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
           DeskAccessory.shared.detach()
           model.stop()
         }
+        #else
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) { _ in
+          model.stop()
+        }
+        #endif
     }
+    #if os(macOS)
     .defaultSize(width: 520, height: 680)
     .windowResizability(.contentMinSize)
+    #endif
     .commands {
       CommandGroup(replacing: .newItem) {}
       CommandMenu("Arthur") {
@@ -45,6 +59,7 @@ struct ArthurApp: App {
   }
 }
 
+#if os(macOS)
 /// Keeps the process alive after the chat window closes so the menu-bar droplet
 /// and global PTT hotkey stay armed, like the hallway button.
 final class ArthurAppDelegate: NSObject, NSApplicationDelegate {
@@ -63,6 +78,7 @@ final class ArthurAppDelegate: NSObject, NSApplicationDelegate {
     DeskAccessory.shared.detach()
   }
 }
+#endif
 
 private struct ArthurWindowRoot: View {
   @Environment(AppModel.self) private var model
@@ -72,10 +88,12 @@ private struct ArthurWindowRoot: View {
     ContentView()
       .onAppear {
         model.start()
+        #if os(macOS)
         DeskAccessory.shared.attach(model: model) {
           NSApp.activate(ignoringOtherApps: true)
           openWindow(id: "main")
         }
+        #endif
       }
   }
 }

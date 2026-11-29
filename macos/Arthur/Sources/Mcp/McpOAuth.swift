@@ -1,5 +1,9 @@
-import AppKit
 import CryptoKit
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import Network
 
@@ -12,7 +16,12 @@ enum McpOAuth {
   /// Opens the authorization page. Tests replace this so they can complete the redirect themselves.
   static var openURL: (URL) async -> Bool = { url in
     await MainActor.run {
+      #if os(macOS)
       NSWorkspace.shared.open(url)
+      #else
+      UIApplication.shared.open(url)
+      true
+      #endif
     }
   }
 

@@ -1,5 +1,7 @@
-import AppKit
 import AVFoundation
+#if os(macOS)
+import AppKit
+#endif
 import Foundation
 import Intents
 import SwiftUI
@@ -91,6 +93,7 @@ extension AppModel {
   ///   is unfocused, the draft is empty, and quiet text mode is off.
   /// Space is never stolen while typing or in quiet text mode.
   func installKeys() {
+    #if os(macOS)
     keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
       guard let self else { return event }
 
@@ -131,8 +134,10 @@ extension AppModel {
 
       return self.handlePushToTalk(event)
     }
+    #endif
   }
 
+  #if os(macOS)
   @discardableResult
   func handleCommandShortcut(_ event: NSEvent) -> Bool {
     guard event.modifierFlags.contains(.command) else { return false }
@@ -188,6 +193,27 @@ extension AppModel {
     return consumePTT(event, explicit: false)
   }
 
+  func consumePTT(_ event: NSEvent, explicit: Bool) -> NSEvent? {
+    if event.type == .keyDown {
+      if event.isARepeat { return nil }
+      if holding { return nil }
+      Task { @MainActor in
+        self.pttFromKeyboard = true
+        self.pttDown(explicit: explicit)
+      }
+      return nil
+    }
+    if event.type == .keyUp {
+      Task { @MainActor in
+        guard self.pttFromKeyboard else { return }
+        self.pttUp()
+      }
+      return nil
+    }
+    return event
+  }
+  #endif
+
   /// Reload `device_sessions` and infer hallway vs desk when Intercom's
   /// `last_turn_id` moves without a local send. No new protocol — same
   /// SQLite the Settings device picker already reads.
@@ -210,26 +236,6 @@ extension AppModel {
       return
     }
     lastSurface = .hallway
-  }
-
-  func consumePTT(_ event: NSEvent, explicit: Bool) -> NSEvent? {
-    if event.type == .keyDown {
-      if event.isARepeat { return nil }
-      if holding { return nil }
-      Task { @MainActor in
-        self.pttFromKeyboard = true
-        self.pttDown(explicit: explicit)
-      }
-      return nil
-    }
-    if event.type == .keyUp {
-      Task { @MainActor in
-        guard self.pttFromKeyboard else { return }
-        self.pttUp()
-      }
-      return nil
-    }
-    return event
   }
 
   func loadLibrary(deviceId: String) {

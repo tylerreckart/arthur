@@ -1,6 +1,6 @@
 # Arthur
 
-Arthur is my personal silicon assistant. Local-first and on the desktop natively in MacOS and through an experimental hardware device that share the same conversational memory.
+Arthur is my personal silicon assistant. Local-first, on the Mac, iPhone, and iPad, and through an experimental hardware device. Those desks share one Intercom. Each desk keeps its own conversation.
 
 This repository is the voice layer: capture, speech, devices, and the spoken reply. The spoken-agent definition is [`config/arthur.agent.json`](config/arthur.agent.json).
 
@@ -10,7 +10,7 @@ STT and TTS run on the machine that hosts the Intercom daemon. [whisper.cpp](htt
 
 **Intercom daemon** — HTTP on `:8090` (`POST /v1/utterance`, health, cancel) and a WebSocket hub on `:8093` (`/v1/stream`). It owns STT, TTS, the turn pipeline, device sessions, optional Home Assistant fast-path, and speak-back from Arbiter’s notification stream.
 
-**Mac desk app** (`macos/Arthur`) — a native SwiftUI window plus a menu-bar droplet. Click the droplet, hold it, or use the global shortcut to talk. The app keeps every conversation, and uses the same WebSocket, `device_token`, and device id for shared memory. During a turn Arthur can search and read the other saved threads. The one that is open stays in the turn itself.
+**Desk app** (`macos/Arthur`) — one SwiftUI app for the Mac, iPhone, and iPad. On the Mac it also puts a droplet in the menu bar: click it, hold it, or use the global shortcut to talk. On iPhone and iPad, hold the microphone. Each device is its own conversation. The Mac keeps the device id from the Xcode project. A phone or iPad stores its own id on first launch. During a turn Arthur can search and read the other saved threads. The one that is open stays in the turn itself.
 
 **Hardware device** (`firmware/`, `hardware/`) — a thin audio endpoint. Firmware for an ESP32-S3 (Arduino Nano ESP32 or a board with the same pin map) plus I2S mic (INMP441) and amp (MAX98357A) lives in `firmware/nano-esp32/intercom-endpoint`.
 
@@ -25,7 +25,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-**Mac app** (Apple Silicon, macOS 26+). Open `macos/Arthur/Arthur.xcodeproj`, or:
+**Desk app** (macOS 26+ on Apple Silicon, and iOS 26 / iPadOS 26). Open `macos/Arthur/Arthur.xcodeproj` and pick a Mac, iPhone, or iPad destination. The command-line build is the Mac app:
 
 ```bash
 macos/Arthur/build.sh
@@ -74,7 +74,7 @@ Optional `home` block: when `ha_base_url` and `ha_token` are set, hallway phrase
 
 **Firmware.** Copy Wi-Fi and token into `firmware/nano-esp32/intercom-endpoint/secrets.h` (gitignored) or edit [`config.h`](firmware/nano-esp32/intercom-endpoint/config.h). `INTERCOM_HOST` must be the LAN address of the Intercom machine — not `127.0.0.1`. WebSocket is on `INTERCOM_WS_PORT` (8093); set it to `0` for HTTP-only. Flash the sketch in `firmware/nano-esp32/intercom-endpoint`. Contract: [`docs/device.md`](docs/device.md).
 
-**Mac.** The desk’s host, ports, TLS flag, and device id come from the Xcode project (`macos/Arthur/Config`). Debug and Release talk to `127.0.0.1:8090` / `:8093`. The Remote configuration uses TLS on port 443. Copy `Secrets.xcconfig.example` to `Secrets.xcconfig` (gitignored) to set the server hostname and `ARTHUR_DEVICE_TOKEN`. When that token is empty, the app still reads `device_token` from a local `intercom.json`. Set `ARTHUR_DEVICE_ID` to the hallway device if this Mac should share that conversation. Run the `Arthur Remote` scheme to build the copy that stays on the server. Default global talk shortcut is ⌥Space (change it under Push to talk). Microphone permission is required to speak. Quiet text mode (Arthur menu or Settings → Typing) stops Space from starting push-to-talk so the composer is safe to type in; the global shortcut and menu-bar droplet still talk.
+**Desk.** The host, ports, TLS flag, and device id come from the Xcode project (`macos/Arthur/Config`). Debug and Release talk to `127.0.0.1:8090` / `:8093`. The Remote configuration uses TLS on port 443. Copy `Secrets.xcconfig.example` to `Secrets.xcconfig` (gitignored) to set the server hostname and `ARTHUR_DEVICE_TOKEN`. When that token is empty, the app still reads `device_token` from a local `intercom.json`. Set `ARTHUR_DEVICE_ID` to the hallway device if this Mac should share that conversation. iPhone and iPad store their own id and stay on their own conversation. Run the `Arthur Remote` scheme to build the Mac copy that stays on the server. On the Mac, the default global talk shortcut is ⌥Space (change it under Push to talk). On iPhone and iPad, hold the microphone. Microphone permission is required to speak. Quiet text mode (Arthur menu or Settings → Typing) stops Space from starting push-to-talk on the Mac so the composer is safe to type in; the global shortcut and menu-bar droplet still talk. On iPhone and iPad it keeps the microphone quiet until you hold talk.
 
 ## Docs
 

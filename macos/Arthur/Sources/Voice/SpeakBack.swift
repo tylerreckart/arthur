@@ -1,6 +1,10 @@
-import AppKit
 import Foundation
 import UserNotifications
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 struct SpeakBackNotice: Equatable, Identifiable {
   let id: UUID
@@ -24,8 +28,12 @@ struct SpeakBackNotice: Equatable, Identifiable {
 
 enum SpeakBackNotifier {
   static func announce(_ notice: SpeakBackNotice) {
+    #if os(macOS)
     guard !NSApp.isActive else { return }
     NSApp.dockTile.badgeLabel = "1"
+    #else
+    guard UIApplication.shared.applicationState != .active else { return }
+    #endif
     let center = UNUserNotificationCenter.current()
     center.getNotificationSettings { settings in
       switch settings.authorizationStatus {
@@ -42,7 +50,9 @@ enum SpeakBackNotifier {
   }
 
   static func clearBadge() {
+    #if os(macOS)
     NSApp.dockTile.badgeLabel = nil
+    #endif
     UNUserNotificationCenter.current().setBadgeCount(0)
   }
 

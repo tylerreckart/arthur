@@ -1,4 +1,3 @@
-import AppKit
 import AVFoundation
 import SwiftUI
 
@@ -38,7 +37,11 @@ struct SettingsView: View {
         } header: {
           Text("Connection")
         } footer: {
+          #if os(macOS)
           Text("This Mac talks to the Intercom named in the Xcode project. Rebuild after changing the host, the ports, or the device id. A token in Secrets.xcconfig is used when that file sets one. Otherwise Arthur reads device_token from a local intercom.json. Set the device id to the hallway device if this Mac should share that conversation.")
+          #else
+          Text("This device talks to the Intercom named in the Xcode project. It keeps its own conversation, separate from the Mac. A token in Secrets.xcconfig is used when that file sets one. Otherwise Arthur reads device_token from a local intercom.json.")
+          #endif
         }
         #if DEBUG
         Section {
@@ -98,9 +101,14 @@ struct SettingsView: View {
         } header: {
           Text("Typing")
         } footer: {
+          #if os(macOS)
           Text("When on, Space will not start push-to-talk. \(model.pttHotkey.display) and the menu-bar droplet still talk.")
+          #else
+          Text("When on, the microphone stays quiet until you hold the talk button.")
+          #endif
         }
 
+        #if os(macOS)
         Section {
           Picker("Shortcut", selection: $model.pttHotkey) {
             ForEach(pttHotkeyChoices) { hotkey in
@@ -112,6 +120,7 @@ struct SettingsView: View {
         } footer: {
           Text(pttHotkeyFooter)
         }
+        #endif
 
         Section {
           Picker("Calendar", selection: $model.calendarSharing) {
@@ -119,6 +128,7 @@ struct SettingsView: View {
               Text(choice.settingsLabel).tag(choice)
             }
           }
+          #if os(macOS)
           Toggle("App and selection", isOn: $model.seesFront)
           if model.seesFront, !FrontDesk.trusted {
             Button("Allow Accessibility") { FrontDesk.prompt() }
@@ -128,15 +138,24 @@ struct SettingsView: View {
             Button("Allow Screen Recording") { ScreenLook.requestAccess() }
           }
           Toggle("Reminders, Finder, and Mail", isOn: $model.macTools)
+          #endif
           Toggle("Wake word", isOn: $model.wakeWord)
           if model.wakeWord, model.wakeMuted {
             Text("The microphone is muted.")
               .foregroundStyle(.secondary)
           }
         } header: {
+          #if os(macOS)
           Text("This Mac")
+          #else
+          Text("This device")
+          #endif
         } footer: {
+          #if os(macOS)
           Text("Today and tomorrow stay on this Mac. Arthur does not read the app in front of you, your reminders, or the screen unless you turn that on. A file you drop is included with the next question. A change, a Mail draft, and opening something wait until you approve. He does not send mail. Wake word listens for “Arthur” and starts a hands-free turn. It stays off until you turn it on, and it stays quiet while the microphone is muted. Restart arbiter --api once after Arthur first writes these tools.")
+          #else
+          Text("Today and tomorrow stay on this device. Arthur does not put the list in the transcript. Attach a file with the paperclip; it goes with the next question. Wake word listens for “Arthur” and starts a hands-free turn. It stays off until you turn it on, and it stays quiet while the microphone is muted.")
+          #endif
         }
 
         McpSettingsSection()
@@ -172,7 +191,9 @@ struct SettingsView: View {
         model.refreshMicrophones()
       }
     }
+    #if os(macOS)
     .frame(minWidth: 520, minHeight: 560)
+    #endif
   }
 
   private var connectionStatus: String {
@@ -204,33 +225,13 @@ struct SettingsView: View {
     return model.mcpServers.first { $0.name == name }
   }
 
+  #if os(macOS)
   private var pttHotkeyChoices: [PTTHotkey] {
     var items = PTTHotkey.presets
     if !items.contains(model.pttHotkey) {
       items.insert(model.pttHotkey, at: 0)
     }
     return items
-  }
-
-  private var microphoneAccessTitle: String {
-    switch AVCaptureDevice.authorizationStatus(for: .audio) {
-    case .denied, .restricted:
-      return "Open System Settings"
-    default:
-      return "Allow microphone"
-    }
-  }
-
-  private var microphoneFooter: String {
-    if !model.microphoneID.isEmpty,
-       !model.microphones.contains(where: { $0.id == model.microphoneID }) {
-      return "That microphone is unplugged. Arthur will use the system default until it comes back."
-    }
-    if let chosen = model.microphones.first(where: { $0.id == model.microphoneID }) {
-      return "Arthur records from \(chosen.name) while you hold talk."
-    }
-    let system = AudioIO.captureDevice(preferredID: "")?.localizedName ?? "the Mac’s current microphone"
-    return "System default is \(system). Arthur follows it until you pick an input."
   }
 
   private var pttHotkeyFooter: String {
@@ -245,6 +246,32 @@ struct SettingsView: View {
       text += " Arthur could not register that system hotkey, so it is listening with a global key monitor. Grant Input Monitoring to Arthur in System Settings → Privacy & Security if the shortcut does nothing while another app is focused."
     }
     return text
+  }
+  #endif
+
+  private var microphoneAccessTitle: String {
+    switch AVCaptureDevice.authorizationStatus(for: .audio) {
+    case .denied, .restricted:
+      #if os(macOS)
+      return "Open System Settings"
+      #else
+      return "Open Settings"
+      #endif
+    default:
+      return "Allow microphone"
+    }
+  }
+
+  private var microphoneFooter: String {
+    if !model.microphoneID.isEmpty,
+       !model.microphones.contains(where: { $0.id == model.microphoneID }) {
+      return "That microphone is unplugged. Arthur will use the system default until it comes back."
+    }
+    if let chosen = model.microphones.first(where: { $0.id == model.microphoneID }) {
+      return "Arthur records from \(chosen.name) while you hold talk."
+    }
+    let system = AudioIO.captureDevice(preferredID: "")?.localizedName ?? "the current microphone"
+    return "System default is \(system). Arthur follows it until you pick an input."
   }
 }
 

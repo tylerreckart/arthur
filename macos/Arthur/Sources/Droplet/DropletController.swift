@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import SwiftUI
 
@@ -228,3 +229,4 @@ final class DropletHostingView: NSHostingView<DropletCardRoot> {
     return nil
   }
 }
+#endif

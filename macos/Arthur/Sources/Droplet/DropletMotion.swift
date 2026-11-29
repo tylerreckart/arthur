@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 // MARK: - Motion
@@ -256,7 +255,7 @@ struct DropletActions {
   var openActivity: () -> Void = {}
   var hover: (Bool) -> Void = { _ in }
   var setAcceptsHits: (Bool) -> Void = { _ in }
-  var cardFrame: (NSRect) -> Void = { _ in }
+  var cardFrame: (CGRect) -> Void = { _ in }
   var didFinishClose: () -> Void = {}
 }
 

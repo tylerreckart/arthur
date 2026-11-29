@@ -137,7 +137,9 @@ struct ActivityPanel: View {
       .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
       .onAppear { model.loadDesk() }
     }
+    #if os(macOS)
     .frame(minWidth: 480, minHeight: 520)
+    #endif
   }
 
   private var connectionRow: some View {

@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 private struct McpDraft {
@@ -159,11 +158,13 @@ struct McpServerEditor: View {
 
   var body: some View {
     Form {
+      #if os(macOS)
       Picker("Connection", selection: $draft.hosted) {
         Text("Remote").tag(true)
         Text("Local").tag(false)
       }
       .pickerStyle(.segmented)
+      #endif
 
       Toggle("Enabled", isOn: $draft.enabled)
 
@@ -231,7 +232,9 @@ struct McpServerEditor: View {
         dismiss()
       }
     }
+    #if os(macOS)
     .frame(minWidth: 480, minHeight: 420)
+    #endif
   }
 
   @ViewBuilder
@@ -271,7 +274,11 @@ struct McpServerEditor: View {
     } header: {
       Text("Command")
     } footer: {
+      #if os(macOS)
       Text("Arthur starts this process and speaks MCP over its standard input and output.")
+      #else
+      Text("A local command runs on the Mac. This device connects to a remote server.")
+      #endif
     }
   }
 
@@ -515,184 +522,49 @@ struct McpServerEditor: View {
   }
 }
 
-private struct McpPairRow: NSViewRepresentable {
+private struct McpPairRow: View {
   @Binding var name: String
   @Binding var value: String
   var namePrompt: String
   var valuePrompt: String
   var onRemove: () -> Void
 
-  func makeCoordinator() -> Coordinator {
-    Coordinator(name: $name, value: $value, onRemove: onRemove)
-  }
-
-  func makeNSView(context: Context) -> NSStackView {
-    let nameField = Self.field(prompt: namePrompt, value: name)
-    let valueField = Self.field(prompt: valuePrompt, value: value)
-    nameField.delegate = context.coordinator
-    valueField.delegate = context.coordinator
-    nameField.setContentHuggingPriority(.defaultHigh, for: .horizontal)
-    nameField.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
-    valueField.setContentHuggingPriority(.defaultLow, for: .horizontal)
-    valueField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-    nameField.widthAnchor.constraint(equalToConstant: 168).isActive = true
-
-    let remove = NSButton()
-    remove.image = NSImage(systemSymbolName: "minus.circle", accessibilityDescription: "Remove")
-    remove.imagePosition = .imageOnly
-    remove.bezelStyle = .inline
-    remove.isBordered = false
-    remove.controlSize = .large
-    remove.target = context.coordinator
-    remove.action = #selector(Coordinator.remove(_:))
-    remove.setContentHuggingPriority(.required, for: .horizontal)
-    remove.toolTip = "Remove"
-
-    let stack = NSStackView(views: [nameField, valueField, remove])
-    stack.orientation = .horizontal
-    stack.alignment = .centerY
-    stack.spacing = 8
-    stack.distribution = .fill
-    stack.setContentHuggingPriority(.defaultLow, for: .horizontal)
-    context.coordinator.nameField = nameField
-    context.coordinator.valueField = valueField
-    return stack
-  }
-
-  func updateNSView(_ stack: NSStackView, context: Context) {
-    context.coordinator.onRemove = onRemove
-    context.coordinator.nameChanged = { name = $0 }
-    context.coordinator.valueChanged = { value = $0 }
-    if let nameField = context.coordinator.nameField, nameField.currentEditor() == nil, nameField.stringValue != name {
-      nameField.stringValue = name
-    }
-    if let valueField = context.coordinator.valueField, valueField.currentEditor() == nil, valueField.stringValue != value {
-      valueField.stringValue = value
-    }
-  }
-
-  func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSStackView, context: Context) -> CGSize? {
-    CGSize(width: proposal.width ?? 480, height: 32)
-  }
-
-  private static func field(prompt: String, value: String) -> NSTextField {
-    let field = NSTextField(string: value)
-    field.placeholderString = prompt
-    field.isEditable = true
-    field.isSelectable = true
-    field.isBezeled = true
-    field.bezelStyle = .roundedBezel
-    field.controlSize = .large
-    field.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
-    field.lineBreakMode = .byTruncatingTail
-    field.cell?.wraps = false
-    field.cell?.isScrollable = true
-    field.cell?.sendsActionOnEndEditing = false
-    field.focusRingType = .default
-    return field
-  }
-
-  final class Coordinator: NSObject, NSTextFieldDelegate {
-    var nameChanged: (String) -> Void
-    var valueChanged: (String) -> Void
-    var onRemove: () -> Void
-    weak var nameField: NSTextField?
-    weak var valueField: NSTextField?
-
-    init(name: Binding<String>, value: Binding<String>, onRemove: @escaping () -> Void) {
-      nameChanged = { name.wrappedValue = $0 }
-      valueChanged = { value.wrappedValue = $0 }
-      self.onRemove = onRemove
-    }
-
-    func controlTextDidChange(_ notification: Notification) {
-      guard let field = notification.object as? NSTextField else { return }
-      if field === nameField {
-        nameChanged(field.stringValue)
-      } else if field === valueField {
-        valueChanged(field.stringValue)
+  var body: some View {
+    HStack(spacing: 8) {
+      TextField(namePrompt, text: $name)
+        .textFieldStyle(.roundedBorder)
+        .font(.system(size: 13, design: .monospaced))
+        .frame(width: 168)
+      TextField(valuePrompt, text: $value)
+        .textFieldStyle(.roundedBorder)
+        .font(.system(size: 13, design: .monospaced))
+      Button(action: onRemove) {
+        Image(systemName: "minus.circle")
       }
+      .buttonStyle(.borderless)
+      .help("Remove")
+      .accessibilityLabel("Remove")
     }
-
-    @objc func remove(_ sender: NSButton) {
-      onRemove()
-    }
+    .frame(minHeight: 32)
   }
 }
 
-private struct McpTextField: NSViewRepresentable {
+private struct McpTextField: View {
   @Binding var text: String
   var placeholder: String
   var autofocus: Bool
   var onSubmit: () -> Void
+  @FocusState private var focused: Bool
 
-  func makeCoordinator() -> Coordinator {
-    Coordinator(text: $text, onSubmit: onSubmit)
-  }
-
-  func makeNSView(context: Context) -> NSTextField {
-    let field = NSTextField(string: text)
-    field.placeholderString = placeholder
-    field.isEditable = true
-    field.isSelectable = true
-    field.isBezeled = true
-    field.bezelStyle = .roundedBezel
-    field.controlSize = .large
-    field.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
-    field.lineBreakMode = .byTruncatingHead
-    field.cell?.wraps = false
-    field.cell?.isScrollable = true
-    field.cell?.sendsActionOnEndEditing = false
-    field.focusRingType = .default
-    field.delegate = context.coordinator
-    field.target = context.coordinator
-    field.action = #selector(Coordinator.submit(_:))
-    field.setContentHuggingPriority(.defaultLow, for: .horizontal)
-    field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-    return field
-  }
-
-  func updateNSView(_ field: NSTextField, context: Context) {
-    context.coordinator.onSubmit = onSubmit
-    context.coordinator.textChanged = { text = $0 }
-    if field.currentEditor() == nil, field.stringValue != text {
-      field.stringValue = text
-    }
-    guard autofocus, !context.coordinator.didFocus else { return }
-    context.coordinator.didFocus = true
-    focus(field)
-  }
-
-  private func focus(_ field: NSTextField, attempt: Int = 0) {
-    DispatchQueue.main.async {
-      if field.window != nil {
-        field.window?.makeFirstResponder(field)
-      } else if attempt < 6 {
-        focus(field, attempt: attempt + 1)
+  var body: some View {
+    TextField(placeholder, text: $text)
+      .textFieldStyle(.roundedBorder)
+      .font(.system(size: 13, design: .monospaced))
+      .focused($focused)
+      .onSubmit(onSubmit)
+      .onAppear {
+        if autofocus { focused = true }
       }
-    }
-  }
-
-  final class Coordinator: NSObject, NSTextFieldDelegate {
-    @Binding var text: String
-    var onSubmit: () -> Void
-    var textChanged: (String) -> Void
-    var didFocus = false
-
-    init(text: Binding<String>, onSubmit: @escaping () -> Void) {
-      _text = text
-      self.onSubmit = onSubmit
-      textChanged = { _ in }
-    }
-
-    func controlTextDidChange(_ notification: Notification) {
-      guard let field = notification.object as? NSTextField else { return }
-      textChanged(field.stringValue)
-    }
-
-    @objc func submit(_ sender: NSTextField) {
-      textChanged(sender.stringValue)
-      onSubmit()
-    }
+      .frame(maxWidth: .infinity, minHeight: 32)
   }
 }

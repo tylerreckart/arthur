@@ -1,5 +1,7 @@
-import AppKit
 import EventKit
+#if os(macOS)
+import AppKit
+#endif
 import Foundation
 
 enum CalendarSharing: String, CaseIterable, Hashable {
@@ -171,12 +173,17 @@ enum CalendarDesk {
 
   private static func confirm(session: Bool) -> Bool {
     dispatchPrecondition(condition: .onQueue(.main))
+    #if os(macOS)
     let alert = NSAlert()
     alert.messageText = session ? "Share your calendar until Arthur quits?" : "Share your calendar for this turn?"
     alert.informativeText = "Arthur reads the coming week on this Mac to answer you. He does not put the list in the transcript."
     alert.addButton(withTitle: "Share")
     alert.addButton(withTitle: "Not now")
     return alert.runModal() == .alertFirstButtonReturn
+    #else
+    // EventKit's system prompt is the consent on iPhone and iPad.
+    return true
+    #endif
   }
 
   struct WriteProposal: Equatable {

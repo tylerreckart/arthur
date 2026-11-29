@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import CoreGraphics
 import CoreVideo
@@ -211,3 +212,4 @@ private final class LookFrameView: NSView {
     path.stroke()
   }
 }
+#endif

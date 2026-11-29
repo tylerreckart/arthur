@@ -113,7 +113,9 @@ struct SubAgentDesk: View {
       }
       .onAppear { model.loadSubAgents() }
     }
+    #if os(macOS)
     .frame(minWidth: 520, minHeight: 560)
+    #endif
   }
 
   private func subtitle(_ agent: SubAgent) -> String {

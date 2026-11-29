@@ -1,5 +1,9 @@
-import AppKit
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 enum ArthurBlock: Equatable {
   case prose(String)
@@ -229,9 +233,13 @@ struct ArthurCodeBlock: View {
 
 enum ArthurPasteboard {
   static func copy(_ text: String) {
+    #if os(macOS)
     let board = NSPasteboard.general
     board.clearContents()
     board.setString(text, forType: .string)
+    #else
+    UIPasteboard.general.string = text
+    #endif
   }
 }
 
