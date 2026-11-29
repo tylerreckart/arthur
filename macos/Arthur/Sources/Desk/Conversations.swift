@@ -63,7 +63,7 @@ struct ConversationSidebar: View {
   #if os(macOS)
   private var macBody: some View {
     @Bindable var model = model
-    VStack(spacing: 0) {
+    return VStack(spacing: 0) {
       Button {
         model.newConversation()
       } label: {
@@ -98,7 +98,7 @@ struct ConversationSidebar: View {
 
   private var touchChrome: some View {
     @Bindable var model = model
-    styledTouchList
+    return styledTouchList
       .navigationTitle("Arthur")
       .navigationBarTitleDisplayMode(horizontalSizeClass == .compact ? .large : .inline)
       .searchable(text: $model.historyQuery, prompt: "Search conversations")
@@ -128,7 +128,7 @@ struct ConversationSidebar: View {
 
   private var touchList: some View {
     @Bindable var model = model
-    List {
+    return List {
       if searching {
         if model.historyHits.isEmpty {
           ContentUnavailableView(
