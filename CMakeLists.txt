@@ -365,6 +365,20 @@ target_include_directories(test_approval PRIVATE
 )
 add_test(NAME test_approval COMMAND test_approval)
 
+add_executable(test_latency_store
+  tests/test_latency_store.cpp
+  src/session_store.cpp
+  src/util.cpp
+)
+target_include_directories(test_latency_store PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_link_libraries(test_latency_store PRIVATE
+  nlohmann_json::nlohmann_json
+  SQLite3::SQLite3
+)
+add_test(NAME test_latency_store COMMAND test_latency_store)
+
 find_program(Python3_EXECUTABLE NAMES python3 python)
 if(Python3_EXECUTABLE)
   add_test(

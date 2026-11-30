@@ -513,6 +513,30 @@ void run_http_server(ServerDeps deps) {
     start_streaming_turn(res, deps, device_id, transcript, turn_id, -1, std::move(context));
   });
 
+  svr.Get("/v1/desk/latency", [&](const httplib::Request& req, httplib::Response& res) {
+    const std::string device_id = req.get_header_value("X-Device-Id");
+    const std::string token = bearer_token(req);
+    if (device_id.empty() || !deps.config.authorize_device(device_id, token)) {
+      res.status = 401;
+      res.set_content(R"({"error":"unauthorized"})", "application/json");
+      return;
+    }
+    const std::string path = req.has_param("path") ? req.get_param_value("path") : "";
+    nlohmann::json buckets = nlohmann::json::array();
+    for (const auto& b : deps.pipeline->latency_summary(device_id, path)) {
+      buckets.push_back({
+          {"path", b.path},
+          {"count", b.count},
+          {"ttfa_p50_ms", b.ttfa_p50_ms},
+          {"ttfa_p95_ms", b.ttfa_p95_ms},
+          {"stt_p50_ms", b.stt_p50_ms},
+      });
+    }
+    nlohmann::json j = {{"device_id", device_id}, {"buckets", buckets}};
+    res.status = 200;
+    res.set_content(j.dump(2), "application/json");
+  });
+
   svr.Get("/v1/desk/memory/entries", [&](const httplib::Request& req, httplib::Response& res) {
     proxy_desk(deps, req, res, "GET", "/v1/memory/entries");
   });

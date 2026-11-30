@@ -20,6 +20,15 @@ intercom latency turn=… path=arbiter stt_ms=… conv_ms=… arbiter_ttft_ms=�
 
 `ttfa_ms` is time-to-first-audio on the chunked PCM response. `-1` means that stage did not run.
 
+## `GET /v1/desk/latency`
+
+Device bearer + `X-Device-Id`. Returns per-path percentiles for recent turns on
+that device (`ttfa_p50_ms`, `ttfa_p95_ms`, `stt_p50_ms`, `count`). Optional
+`?path=fast` or `?path=arbiter` filters. Samples are written when a turn
+finishes (same fields as the `intercom latency` stderr line). Oldest rows past
+about two thousand per device are dropped. Use this as the usefulness corpus
+for hallway TTFA budgets.
+
 ## `POST /v1/utterance`
 
 Push-to-talk audio in → chunked PCM out.

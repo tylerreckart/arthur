@@ -1344,6 +1344,12 @@ std::optional<DeviceSession> TurnPipeline::session_for(const std::string& device
   return sessions_->get(device_id);
 }
 
+std::vector<SessionStore::LatencyBucket> TurnPipeline::latency_summary(
+    const std::string& device_id, const std::string& path) const {
+  if (!sessions_) return {};
+  return sessions_->latency_summary(device_id, path);
+}
+
 void TurnPipeline::prepare_turn(const std::string& turn_id) {
   if (turn_id.empty()) return;
   std::lock_guard<std::mutex> lk(turns_mu_);
@@ -1623,6 +1629,11 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
               << " ctx_ms=" << ctx_ms;
     if (!r.error.empty()) std::cerr << " error=" << r.error;
     std::cerr << std::endl;
+    if (sessions_) {
+      sessions_->record_latency(device_id, result.turn_id, path_name,
+                                ttfa_kind[0] ? ttfa_kind : "", ttfa_ms, stt_ms,
+                                arbiter_ttft_ms.load());
+    }
     return r;
   };
 
