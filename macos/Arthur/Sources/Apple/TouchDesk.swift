@@ -75,6 +75,14 @@ enum MacDesk {
     CalendarAgenda.unavailable("Finder search runs on the Mac.")
   }
 
+  static func contactsText(query: String) -> String {
+    "unavailable. Contacts search runs on the Mac. If they ask, say you cannot look. Do not invent contacts."
+  }
+
+  static func notesText(query: String) -> String {
+    "unavailable. Notes search runs on the Mac. If they ask, say you cannot look. Do not invent notes."
+  }
+
   static func propose(tool: String, args: [String: Any]) -> String {
     CalendarAgenda.unavailable("That action runs on the Mac.")
   }

@@ -110,6 +110,24 @@ class SessionStore {
   std::size_t count_speakback(const std::string& device_id) const;
   bool remove_speakback(std::int64_t id, std::string* err);
 
+  // Usefulness corpus: one row per finished turn. Oldest rows past keep_max
+  // are dropped. ttfa_ms / stt_ms of -1 mean that stage did not run.
+  bool record_latency(const std::string& device_id, const std::string& turn_id,
+                      const std::string& path, const std::string& ttfa_kind,
+                      int ttfa_ms, int stt_ms, int arbiter_ttft_ms,
+                      int keep_max = 2000, std::string* err = nullptr);
+  // path empty = all paths. Percentiles use -1 when that bucket has no samples
+  // with a non-negative ttfa_ms.
+  struct LatencyBucket {
+    std::string path;
+    int count = 0;
+    int ttfa_p50_ms = -1;
+    int ttfa_p95_ms = -1;
+    int stt_p50_ms = -1;
+  };
+  std::vector<LatencyBucket> latency_summary(const std::string& device_id,
+                                             const std::string& path = {}) const;
+
  private:
   std::string db_path_;
   sqlite3* db_ = nullptr;

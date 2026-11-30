@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <memory>
 #include <sstream>
+#include <unordered_map>
 
 namespace intercom {
 namespace {
@@ -49,6 +50,30 @@ std::string ha_path(const ParsedHttpUrl& u, const std::string& suffix) {
   return prefix + suffix;
 }
 
+std::string resolve_named_entity(
+    const std::unordered_map<std::string, std::string>& map,
+    const std::string& name, const char* label, std::string* err) {
+  if (!name.empty()) {
+    auto it = map.find(name);
+    if (it != map.end()) return it->second;
+    std::string compact = name;
+    compact.erase(std::remove(compact.begin(), compact.end(), ' '), compact.end());
+    for (const auto& kv : map) {
+      std::string key = kv.first;
+      key.erase(std::remove(key.begin(), key.end(), ' '), key.end());
+      if (key == compact) return kv.second;
+    }
+  }
+  auto it = map.find("default");
+  if (it != map.end()) return it->second;
+  if (map.size() == 1) return map.begin()->second;
+  if (err) {
+    *err = std::string("no ") + label + " mapping for " +
+           (name.empty() ? std::string("default") : name);
+  }
+  return {};
+}
+
 }  // namespace
 
 HomeClient::HomeClient(HomeConfig cfg) : cfg_(std::move(cfg)) {}
@@ -56,22 +81,32 @@ HomeClient::HomeClient(HomeConfig cfg) : cfg_(std::move(cfg)) {}
 bool HomeClient::configured() const { return cfg_.configured(); }
 
 std::string HomeClient::resolve_light(const std::string& room, std::string* err) const {
-  if (!room.empty()) {
-    auto it = cfg_.lights.find(room);
-    if (it != cfg_.lights.end()) return it->second;
-    // "living room" vs "livingroom"
-    std::string compact = room;
+  return resolve_named_entity(cfg_.lights, room, "light", err);
+}
+
+std::string HomeClient::resolve_scene(const std::string& name, std::string* err) const {
+  return resolve_named_entity(cfg_.scenes, name, "scene", err);
+}
+
+std::string HomeClient::resolve_lock(const std::string& name, std::string* err) const {
+  if (!name.empty()) {
+    auto it = cfg_.locks.find(name);
+    if (it != cfg_.locks.end()) return it->second;
+    std::string compact = name;
     compact.erase(std::remove(compact.begin(), compact.end(), ' '), compact.end());
-    for (const auto& kv : cfg_.lights) {
+    for (const auto& kv : cfg_.locks) {
       std::string key = kv.first;
       key.erase(std::remove(key.begin(), key.end(), ' '), key.end());
       if (key == compact) return kv.second;
+      if (key + "door" == compact || compact + "door" == key) return kv.second;
     }
   }
-  auto it = cfg_.lights.find("default");
-  if (it != cfg_.lights.end()) return it->second;
-  if (cfg_.lights.size() == 1) return cfg_.lights.begin()->second;
-  if (err) *err = "no light mapping for " + (room.empty() ? std::string("default") : room);
+  auto it = cfg_.locks.find("default");
+  if (it != cfg_.locks.end()) return it->second;
+  if (cfg_.locks.size() == 1) return cfg_.locks.begin()->second;
+  if (err) {
+    *err = "no lock mapping for " + (name.empty() ? std::string("default") : name);
+  }
   return {};
 }
 
@@ -232,6 +267,52 @@ HomeAction HomeClient::run(const HomeIntent& intent, std::string* err) const {
         if (err) *err = std::string("alarm parse: ") + e.what();
         return out;
       }
+    }
+    case HomeIntentKind::SceneActivate: {
+      std::string entity = resolve_scene(intent.target, err);
+      if (entity.empty()) return out;
+      if (!call_service("scene", "turn_on", entity, {}, err)) return out;
+      if (intent.target.empty()) {
+        out.reply = "I've activated the scene, sir.";
+      } else {
+        out.reply = "I've activated the " + intent.target + " scene, sir.";
+      }
+      return out;
+    }
+    case HomeIntentKind::ClimateSet: {
+      if (cfg_.climate_entity.empty()) {
+        if (err) *err = "home.climate_entity is empty";
+        return out;
+      }
+      if (intent.temperature <= 0) {
+        out.reply = "What temperature, sir?";
+        return out;
+      }
+      const std::string extra =
+          std::string("{\"temperature\":") + std::to_string(intent.temperature) + "}";
+      if (!call_service("climate", "set_temperature", cfg_.climate_entity, extra,
+                        err)) {
+        return out;
+      }
+      out.reply = "I've set the thermostat to " + spoken_number(intent.temperature) +
+                  ", sir.";
+      return out;
+    }
+    case HomeIntentKind::LockLock:
+    case HomeIntentKind::LockUnlock: {
+      std::string entity = resolve_lock(intent.target, err);
+      if (entity.empty()) return out;
+      const char* service =
+          intent.kind == HomeIntentKind::LockUnlock ? "unlock" : "lock";
+      if (!call_service("lock", service, entity, {}, err)) return out;
+      const std::string who =
+          intent.target.empty() ? std::string("the door") : "the " + intent.target;
+      if (intent.kind == HomeIntentKind::LockUnlock) {
+        out.reply = "I've unlocked " + who + ", sir.";
+      } else {
+        out.reply = "I've locked " + who + ", sir.";
+      }
+      return out;
     }
   }
   if (err) *err = "unhandled home intent";

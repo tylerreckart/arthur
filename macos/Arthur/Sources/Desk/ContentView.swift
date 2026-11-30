@@ -164,6 +164,16 @@ struct ContentView: View {
         .environment(model)
         .touchSheet()
     }
+    .sheet(isPresented: $model.routinesOpen) {
+      RoutinesDesk()
+        .environment(model)
+        .touchSheet()
+    }
+    .sheet(isPresented: $model.skillsOpen) {
+      SkillsDesk()
+        .environment(model)
+        .touchSheet()
+    }
     .sheet(isPresented: $model.subAgentsOpen) {
       SubAgentDesk()
         .environment(model)
@@ -265,6 +275,18 @@ struct ContentView: View {
         Label("Memory", systemImage: "text.book.closed")
       }
       Button {
+        model.routinesOpen = true
+      } label: {
+        Label("Routines", systemImage: "calendar.badge.clock")
+      }
+      #if os(macOS)
+      Button {
+        model.skillsOpen = true
+      } label: {
+        Label("Skills", systemImage: "list.bullet.clipboard")
+      }
+      #endif
+      Button {
         model.subAgentsOpen = true
       } label: {
         Label("Sub agents", systemImage: "person.2")
@@ -300,6 +322,11 @@ struct ContentView: View {
         model.memoryOpen = true
       } label: {
         Label("Memory", systemImage: "text.book.closed")
+      }
+      Button {
+        model.routinesOpen = true
+      } label: {
+        Label("Routines", systemImage: "calendar.badge.clock")
       }
       Button {
         model.subAgentsOpen = true

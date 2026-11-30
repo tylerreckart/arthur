@@ -4,9 +4,12 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
+#include <map>
 #include <sqlite3.h>
+#include <vector>
 
 namespace intercom {
 namespace {
@@ -144,7 +147,20 @@ bool SessionStore::open(std::string* err) {
       "CREATE TABLE IF NOT EXISTS daemon_state ("
       "  key TEXT PRIMARY KEY,"
       "  value INTEGER NOT NULL"
-      ");";
+      ");"
+      "CREATE TABLE IF NOT EXISTS latency_samples ("
+      "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+      "  device_id TEXT NOT NULL,"
+      "  turn_id TEXT NOT NULL,"
+      "  path TEXT NOT NULL,"
+      "  ttfa_kind TEXT NOT NULL DEFAULT '',"
+      "  ttfa_ms INTEGER NOT NULL,"
+      "  stt_ms INTEGER NOT NULL,"
+      "  arbiter_ttft_ms INTEGER NOT NULL,"
+      "  created_at INTEGER NOT NULL"
+      ");"
+      "CREATE INDEX IF NOT EXISTS latency_samples_device "
+      "  ON latency_samples(device_id, id);";
   errmsg = nullptr;
   if (sqlite3_exec(db_, speak_sql, nullptr, nullptr, &errmsg) != SQLITE_OK) {
     if (err) *err = errmsg ? errmsg : "create speakback tables failed";
@@ -741,6 +757,126 @@ bool SessionStore::set_state(const std::string& key, std::int64_t value, std::st
     return false;
   }
   return true;
+}
+
+namespace {
+
+int percentile_ms(std::vector<int> values, double p) {
+  if (values.empty()) return -1;
+  std::sort(values.begin(), values.end());
+  const double idx = p * static_cast<double>(values.size() - 1);
+  const std::size_t lo = static_cast<std::size_t>(idx);
+  const std::size_t hi = std::min(lo + 1, values.size() - 1);
+  const double frac = idx - static_cast<double>(lo);
+  return static_cast<int>(values[lo] * (1.0 - frac) + values[hi] * frac + 0.5);
+}
+
+}  // namespace
+
+bool SessionStore::record_latency(const std::string& device_id,
+                                  const std::string& turn_id,
+                                  const std::string& path,
+                                  const std::string& ttfa_kind,
+                                  int ttfa_ms, int stt_ms, int arbiter_ttft_ms,
+                                  int keep_max, std::string* err) {
+  std::lock_guard<std::mutex> lk(mu_);
+  if (!db_) {
+    if (err) *err = "session store not open";
+    return false;
+  }
+  if (device_id.empty() || turn_id.empty() || path.empty()) return false;
+  if (keep_max < 1) keep_max = 1;
+  sqlite3_stmt* stmt = nullptr;
+  const char* sql =
+      "INSERT INTO latency_samples(device_id, turn_id, path, ttfa_kind, "
+      "ttfa_ms, stt_ms, arbiter_ttft_ms, created_at) "
+      "VALUES(?, ?, ?, ?, ?, ?, ?, ?)";
+  if (sqlite3_prepare_v2(db_, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+    if (err) *err = sqlite3_errmsg(db_);
+    return false;
+  }
+  const auto now = now_unix();
+  sqlite3_bind_text(stmt, 1, device_id.c_str(), -1, SQLITE_TRANSIENT);
+  sqlite3_bind_text(stmt, 2, turn_id.c_str(), -1, SQLITE_TRANSIENT);
+  sqlite3_bind_text(stmt, 3, path.c_str(), -1, SQLITE_TRANSIENT);
+  sqlite3_bind_text(stmt, 4, ttfa_kind.c_str(), -1, SQLITE_TRANSIENT);
+  sqlite3_bind_int(stmt, 5, ttfa_ms);
+  sqlite3_bind_int(stmt, 6, stt_ms);
+  sqlite3_bind_int(stmt, 7, arbiter_ttft_ms);
+  sqlite3_bind_int64(stmt, 8, now);
+  const int rc = sqlite3_step(stmt);
+  sqlite3_finalize(stmt);
+  if (rc != SQLITE_DONE) {
+    if (err) *err = sqlite3_errmsg(db_);
+    return false;
+  }
+
+  sqlite3_stmt* trim = nullptr;
+  const char* trim_sql =
+      "DELETE FROM latency_samples WHERE device_id = ? AND id NOT IN ("
+      "  SELECT id FROM latency_samples WHERE device_id = ? "
+      "  ORDER BY id DESC LIMIT ?"
+      ")";
+  if (sqlite3_prepare_v2(db_, trim_sql, -1, &trim, nullptr) != SQLITE_OK) {
+    if (err) *err = sqlite3_errmsg(db_);
+    return false;
+  }
+  sqlite3_bind_text(trim, 1, device_id.c_str(), -1, SQLITE_TRANSIENT);
+  sqlite3_bind_text(trim, 2, device_id.c_str(), -1, SQLITE_TRANSIENT);
+  sqlite3_bind_int(trim, 3, keep_max);
+  const int trim_rc = sqlite3_step(trim);
+  sqlite3_finalize(trim);
+  if (trim_rc != SQLITE_DONE) {
+    if (err) *err = sqlite3_errmsg(db_);
+    return false;
+  }
+  return true;
+}
+
+std::vector<SessionStore::LatencyBucket> SessionStore::latency_summary(
+    const std::string& device_id, const std::string& path) const {
+  std::lock_guard<std::mutex> lk(mu_);
+  std::vector<LatencyBucket> out;
+  if (!db_ || device_id.empty()) return out;
+  sqlite3_stmt* stmt = nullptr;
+  const char* sql =
+      path.empty()
+          ? "SELECT path, ttfa_ms, stt_ms FROM latency_samples WHERE device_id = ?"
+          : "SELECT path, ttfa_ms, stt_ms FROM latency_samples "
+            "WHERE device_id = ? AND path = ?";
+  if (sqlite3_prepare_v2(db_, sql, -1, &stmt, nullptr) != SQLITE_OK) return out;
+  sqlite3_bind_text(stmt, 1, device_id.c_str(), -1, SQLITE_TRANSIENT);
+  if (!path.empty()) {
+    sqlite3_bind_text(stmt, 2, path.c_str(), -1, SQLITE_TRANSIENT);
+  }
+  std::map<std::string, std::vector<int>> ttfa_by_path;
+  std::map<std::string, std::vector<int>> stt_by_path;
+  std::map<std::string, int> counts;
+  while (sqlite3_step(stmt) == SQLITE_ROW) {
+    const char* p =
+        reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+    const std::string key = p ? p : "";
+    ++counts[key];
+    const int ttfa = sqlite3_column_int(stmt, 1);
+    const int stt = sqlite3_column_int(stmt, 2);
+    if (ttfa >= 0) ttfa_by_path[key].push_back(ttfa);
+    if (stt >= 0) stt_by_path[key].push_back(stt);
+  }
+  sqlite3_finalize(stmt);
+  for (const auto& [key, count] : counts) {
+    LatencyBucket b;
+    b.path = key;
+    b.count = count;
+    b.ttfa_p50_ms = percentile_ms(ttfa_by_path[key], 0.50);
+    b.ttfa_p95_ms = percentile_ms(ttfa_by_path[key], 0.95);
+    b.stt_p50_ms = percentile_ms(stt_by_path[key], 0.50);
+    out.push_back(std::move(b));
+  }
+  std::sort(out.begin(), out.end(),
+            [](const LatencyBucket& a, const LatencyBucket& b) {
+              return a.path < b.path;
+            });
+  return out;
 }
 
 }  // namespace intercom

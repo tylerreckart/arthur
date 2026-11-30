@@ -30,6 +30,7 @@ enum ConfigStore {
   private static let wakeWordKey = "arthur.wakeWord"
   private static let wakeFalseAcceptsKey = "arthur.wakeFalseAccepts"
   private static let macToolsKey = "arthur.macTools"
+  private static let initiativeKey = "arthur.initiative"
   private static let installIdKey = "arthur.installId"
 
   static func load() -> ClientConfig {
@@ -195,6 +196,15 @@ enum ConfigStore {
 
   static func saveMacTools(_ on: Bool) {
     UserDefaults.standard.set(on, forKey: macToolsKey)
+  }
+
+  static func loadInitiative() -> InitiativePreference {
+    let raw = UserDefaults.standard.string(forKey: initiativeKey) ?? ""
+    return InitiativePreference(rawValue: raw) ?? .normal
+  }
+
+  static func saveInitiative(_ preference: InitiativePreference) {
+    UserDefaults.standard.set(preference.rawValue, forKey: initiativeKey)
   }
 
   static func loadTranscript(deviceId: String) -> [DiscussionLine] {

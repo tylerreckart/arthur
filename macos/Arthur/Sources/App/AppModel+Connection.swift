@@ -28,7 +28,11 @@ extension AppModel {
     guard !previewCanvas else { return }
     let center = INFocusStatusCenter.default
     let focused = center.authorizationStatus == .authorized && center.focusStatus.isFocused == true
-    client.sendJSON(["type": "presence", "dnd": focused])
+    client.sendJSON([
+      "type": "presence",
+      "dnd": focused,
+      "initiative": initiative.rawValue,
+    ])
   }
 
   func ingestSpeakLevel(_ level: Double) {
@@ -60,15 +64,20 @@ extension AppModel {
       Task { @MainActor in
         guard let self else { return }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        if code == 200, let data,
+        if code == 200 || code == 503, let data,
            let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
           let ok = obj["ok"] as? Bool ?? false
           self.healthOK = ok || self.phase != .disconnected
           if let arb = obj["arbiter"] as? [String: Any] {
             self.arbiterReachable = arb["reachable"] as? Bool ?? false
           }
-          if self.phase == .disconnected {
+          let failure = Self.healthFailure(from: obj)
+          if let failure {
+            self.healthDetail = failure
+          } else if self.phase == .disconnected {
             self.healthDetail = ok ? "http up, socket down" : "intercom not ready"
+          } else if self.healthDetail != "connected" {
+            self.healthDetail = "connected"
           }
         } else {
           self.arbiterReachable = false
@@ -82,6 +91,26 @@ extension AppModel {
         self.resumeWake()
       }
     }.resume()
+  }
+
+  /// Short string when whisper, kokoro, or arbiter report unhealthy.
+  nonisolated static func healthFailure(from obj: [String: Any]) -> String? {
+    var parts: [String] = []
+    if let whisper = obj["whisper"] as? [String: Any],
+       !(whisper["ready"] as? Bool ?? false) {
+      parts.append("whisper")
+    }
+    if let kokoro = obj["kokoro"] as? [String: Any],
+       !(kokoro["ready"] as? Bool ?? false) {
+      parts.append("kokoro")
+    }
+    if let arb = obj["arbiter"] as? [String: Any],
+       !(arb["reachable"] as? Bool ?? false) {
+      parts.append("arbiter")
+    }
+    guard !parts.isEmpty else { return nil }
+    if parts.count == 1 { return "\(parts[0]) down" }
+    return parts.joined(separator: ", ") + " down"
   }
 
   /// Keyboard contract (desk window):

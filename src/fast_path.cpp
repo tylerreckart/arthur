@@ -115,6 +115,23 @@ std::optional<FastPathResult> FastPath::try_handle(const std::string& transcript
       if (home_.timer_entity.empty()) return std::nullopt;
       return FastPathResult{"How long, sir?", home_intent_kind_name(intent->kind)};
     }
+    if (intent->kind == HomeIntentKind::ClimateSet && intent->temperature <= 0) {
+      if (home_.climate_entity.empty()) return std::nullopt;
+      return FastPathResult{"What temperature, sir?",
+                            home_intent_kind_name(intent->kind)};
+    }
+    if (intent->kind == HomeIntentKind::SceneActivate && home_.scenes.empty()) {
+      return std::nullopt;
+    }
+    if ((intent->kind == HomeIntentKind::LockLock ||
+         intent->kind == HomeIntentKind::LockUnlock) &&
+        home_.locks.empty()) {
+      return std::nullopt;
+    }
+    if (intent->kind == HomeIntentKind::ClimateSet &&
+        home_.climate_entity.empty()) {
+      return std::nullopt;
+    }
     std::string err;
     HomeAction action = home_client_->run(*intent, &err);
     if (action.reply.empty()) {

@@ -150,7 +150,12 @@ struct McpServerEditor: View {
   init(route: McpEditorRoute, server: McpServer?) {
     self.route = route
     if let server {
-      _draft = State(initialValue: McpDraft(server: server))
+      var draft = McpDraft(server: server)
+      // Presets prefill a new entry; do not treat them as an existing save.
+      if case .preset = route {
+        draft.originalName = ""
+      }
+      _draft = State(initialValue: draft)
     } else {
       _draft = State(initialValue: McpDraft())
     }
@@ -243,7 +248,10 @@ struct McpServerEditor: View {
       McpTextField(
         text: $draft.url,
         placeholder: "https://mcp.example.com/mcp",
-        autofocus: route == .add
+        autofocus: {
+          if case .add = route { return true }
+          return false
+        }()
       ) {
         DispatchQueue.main.async { beginConnect() }
       }

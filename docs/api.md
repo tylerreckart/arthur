@@ -20,6 +20,15 @@ intercom latency turn=… path=arbiter stt_ms=… conv_ms=… arbiter_ttft_ms=�
 
 `ttfa_ms` is time-to-first-audio on the chunked PCM response. `-1` means that stage did not run.
 
+## `GET /v1/desk/latency`
+
+Device bearer + `X-Device-Id`. Returns per-path percentiles for recent turns on
+that device (`ttfa_p50_ms`, `ttfa_p95_ms`, `stt_p50_ms`, `count`). Optional
+`?path=fast` or `?path=arbiter` filters. Samples are written when a turn
+finishes (same fields as the `intercom latency` stderr line). Oldest rows past
+about two thousand per device are dropped. Use this as the usefulness corpus
+for hallway TTFA budgets.
+
 ## `POST /v1/utterance`
 
 Push-to-talk audio in → chunked PCM out.
@@ -46,7 +55,7 @@ Body: raw mono PCM **s16le** (default 24 kHz).
 | `X-Device-Id` | Echo |
 | `X-Conversation-Id` | Present when a prior session exists |
 | `X-Fast-Path` | `1` when the turn skipped Arbiter |
-| `X-Fast-Path-Kind` | `clock`, `echo`, `timer`, `light_on`, `light_off`, `light_toggle`, `volume_up`, `volume_down`, `weather`, `alarm`, `news`, or `markets` |
+| `X-Fast-Path-Kind` | `clock`, `echo`, `timer`, `light_on`, `light_off`, `light_toggle`, `volume_up`, `volume_down`, `weather`, `alarm`, `scene`, `climate`, `lock`, `unlock`, `news`, or `markets` |
 | `X-Intercom-Error` | Error detail when present |
 
 Errors before streaming are JSON (`401`, `400`, `502`).
@@ -76,7 +85,7 @@ Fast-path phrases never call Arbiter:
 
 - Clock: `what time is it`, `what's the date` (local clock, not tools)
 - Echo/repeat: `echo …`, `repeat that`, `say that again`
-- Home (only when `home.ha_base_url` and `home.ha_token` are set): timers, lights, volume, weather at home, next alarm. A timer with no duration answers `How long, sir?`; a standalone reply such as `five minutes` completes the pending timer for up to two minutes.
+- Home (only when `home.ha_base_url` and `home.ha_token` are set): timers, lights, volume, weather at home, next alarm, scenes (`home.scenes`), climate (`home.climate_entity`), and locks (`home.locks`). Scene / climate / lock phrases fall through to Arthur when that map or entity is empty. A timer with no duration answers `How long, sir?`; a standalone reply such as `five minutes` completes the pending timer for up to two minutes. Climate without a setpoint answers `What temperature, sir?`.
 - Place weather (`what's the weather in Tokyo`, `forecast for London`): Open-Meteo geocoding + forecast (no API key, no Home Assistant). Speaks a short line and emits a weather `surface`. Home weather without a place still uses HA when configured.
 - News (`what's in the news`, `news about Tesla`, `top headlines`): Google News RSS (or configured feeds). Speaks the first three headlines and emits a news `surface`. No API key.
 - Markets (`how's the market`, `what's AAPL doing`, `bitcoin price`): Yahoo Finance public v7 quote JSON. Speaks a short snapshot and the first few quotes, and emits a markets `surface`. No API key. Quote lookup failure falls through to Arthur for speech only.
@@ -416,6 +425,11 @@ and `{"event_type":"timer.finished","data":{"entity_id":"timer.pie"}}` are
 the same hooks. The WebSocket accepts `{"type":"home_event",...}` with the
 same body. These are short utterances on the speak-back queue. They are
 not a new fast-path intent.
+
+`POST /v1/events/webhook` is the same ingress for routine or CI hooks.
+`{"kind":"webhook","name":"ci","text":"Build passed."}` speaks the text.
+Add `"silent":true` (or omit `text`) to push a quiet desk surface instead
+of speaking. `POST /v1/home/event` accepts the same webhook body.
 
 While speech is confirmed, Intercom transcribes the audio so far and emits
 `{"type":"heard","text":"...","partial":true}`. The desk paints that text

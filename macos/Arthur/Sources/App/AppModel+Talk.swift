@@ -340,6 +340,7 @@ extension AppModel {
       if errorText.isEmpty { errorText = "Arthur can't send right now — check the connection in Activity." }
       return
     }
+    applySkillIfRequested(in: text)
     let context = turnContext(calendar: context)
     sentToken = stagedToken
     turnModality = .text
@@ -358,6 +359,7 @@ extension AppModel {
     become(.thinking)
     lastSurface = .desk
     client.sendText(text, context: context)
+    stagedSkill = nil
     consumeIfSent()
   }
 

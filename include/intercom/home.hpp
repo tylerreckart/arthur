@@ -16,8 +16,13 @@ struct HomeConfig {
   std::string media_player;
   double volume_step = 0.08;
   std::string alarm_entity;
+  std::string climate_entity;
   // Spoken room name (lowercase) -> Home Assistant entity_id.
   std::unordered_map<std::string, std::string> lights;
+  // Spoken scene name (lowercase) -> Home Assistant entity_id.
+  std::unordered_map<std::string, std::string> scenes;
+  // Spoken lock name (lowercase) -> Home Assistant entity_id.
+  std::unordered_map<std::string, std::string> locks;
 
   bool configured() const { return !ha_base_url.empty() && !ha_token.empty(); }
 };
@@ -31,6 +36,10 @@ enum class HomeIntentKind {
   VolumeDown,
   Weather,
   NextAlarm,
+  SceneActivate,
+  ClimateSet,
+  LockLock,
+  LockUnlock,
 };
 
 struct HomeIntent {
@@ -38,6 +47,8 @@ struct HomeIntent {
   int timer_seconds = 0;  // 0 = duration not given
   std::string room;       // raw room phrase, may be empty
   std::string place;      // weather place ("Tokyo"); empty = home / HA
+  std::string target;     // scene or lock name, may be empty
+  int temperature = 0;    // climate setpoint; 0 = not given
 };
 
 const char* home_intent_kind_name(HomeIntentKind kind);

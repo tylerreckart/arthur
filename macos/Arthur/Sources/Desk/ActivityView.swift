@@ -115,6 +115,7 @@ private struct CompactCardTap: ViewModifier {
 struct ActivityPanel: View {
   @Environment(AppModel.self) private var model
   @Environment(\.dismiss) private var dismiss
+  @State private var auditEntries: [ActionAuditEntry] = []
 
   var body: some View {
     NavigationStack {
@@ -131,15 +132,34 @@ struct ActivityPanel: View {
                   empty: "Nothing is running.")
           section("Done & open", jobs: ActivityBuilder.jobs(in: model.activityJobs, section: "Done"),
                   empty: "No schedules or todos. Open Memory to add context.")
+          approvalLedger
         }.padding(16)
       }
       .navigationTitle("Activity")
       .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-      .onAppear { model.loadDesk() }
+      .onAppear {
+        model.loadDesk()
+        auditEntries = ActionAudit.loadRecent(limit: 40)
+      }
     }
     #if os(macOS)
     .frame(minWidth: 480, minHeight: 520)
     #endif
+  }
+
+  private var approvalLedger: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("Approvals").font(.headline)
+      if auditEntries.isEmpty {
+        Text("No approve or deny history yet.")
+          .font(.callout)
+          .foregroundStyle(.secondary)
+      } else {
+        ForEach(auditEntries) { entry in
+          ApprovalLedgerRow(entry: entry)
+        }
+      }
+    }
   }
 
   private var connectionRow: some View {
@@ -220,6 +240,68 @@ struct ActivityPanel: View {
       }
     }
   }
+}
+
+/// One line from `~/Library/Application Support/Arthur/audit.jsonl`.
+private struct ApprovalLedgerRow: View {
+  let entry: ActionAuditEntry
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        Text(entry.tool)
+          .font(.system(.callout, design: .monospaced).weight(.semibold))
+          .lineLimit(1)
+          .truncationMode(.middle)
+        Spacer(minLength: 4)
+        Text(entry.outcomeLabel)
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(resultColor)
+      }
+      HStack(spacing: 8) {
+        Text(timeLabel)
+          .font(.caption)
+          .foregroundStyle(.secondary)
+        if !entry.approvedBy.isEmpty {
+          Text("·")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+          Text(entry.approvedBy)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+        }
+      }
+    }
+    .padding(12)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .arthurPlate(radius: 16)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("\(entry.tool). \(entry.outcomeLabel). \(timeLabel)")
+  }
+
+  private var timeLabel: String {
+    if let time = entry.time {
+      return Self.relative.localizedString(for: time, relativeTo: Date())
+    }
+    return entry.timeRaw.isEmpty ? "Unknown time" : entry.timeRaw
+  }
+
+  private var resultColor: Color {
+    switch entry.result {
+    case "done": return Color(red: 0.40, green: 0.72, blue: 0.52)
+    case "dismissed": return ArthurTheme.error
+    case "undone": return .secondary
+    case "pending": return .primary
+    default: return .secondary
+    }
+  }
+
+  private static let relative: RelativeDateTimeFormatter = {
+    let formatter = RelativeDateTimeFormatter()
+    formatter.unitsStyle = .abbreviated
+    return formatter
+  }()
 }
 
 #if DEBUG

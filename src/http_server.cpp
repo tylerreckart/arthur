@@ -3,6 +3,7 @@
 #include "intercom/local_context.hpp"
 #include "intercom/pcm_stream.hpp"
 #include "intercom/speak_queue.hpp"
+#include "intercom/surface.hpp"
 #include "intercom/util.hpp"
 #include "intercom/ws.hpp"
 
@@ -84,6 +85,56 @@ std::string bearer_token(const httplib::Request& req) {
     return auth.substr(prefix.size());
   }
   return {};
+}
+
+// Speak-back for doorbell/timer/webhook, or a quiet desk surface when silent.
+bool deliver_home_alert(DeviceHub& hub, const std::string& device_id,
+                        const HomeAlert& alert) {
+  if (alert.silent) {
+    Surface surface;
+    surface.kind = SurfaceKind::Generic;
+    surface.title = alert.title.empty() ? "Event" : alert.title;
+    surface.summary = alert.text;
+    return hub.send_json(device_id, surface_ws_event("", surface_to_json(surface)));
+  }
+  if (alert.text.empty()) return false;
+  return hub.speak(device_id, alert.text, alert.kind, 0);
+}
+
+void handle_home_event_post(ServerDeps& deps, const httplib::Request& req,
+                            httplib::Response& res) {
+  const std::string device_id = req.get_header_value("X-Device-Id");
+  const std::string token = bearer_token(req);
+  if (device_id.empty() || !deps.config.authorize_device(device_id, token)) {
+    res.status = 401;
+    res.set_content(R"({"error":"unauthorized"})", "application/json");
+    return;
+  }
+  nlohmann::json body;
+  try {
+    body = nlohmann::json::parse(req.body.empty() ? "{}" : req.body);
+  } catch (...) {
+    res.status = 400;
+    res.set_content(R"({"error":"invalid json"})", "application/json");
+    return;
+  }
+  const auto alert = home_alert_from_json(body);
+  if (!alert || !deps.hub) {
+    res.status = 400;
+    res.set_content(R"({"error":"unsupported home event"})", "application/json");
+    return;
+  }
+  if (!deliver_home_alert(*deps.hub, device_id, *alert)) {
+    res.status = 500;
+    res.set_content(R"({"error":"could not queue"})", "application/json");
+    return;
+  }
+  nlohmann::json ok = {
+      {"queued", true},
+      {"kind", alert->kind},
+      {"silent", alert->silent},
+  };
+  res.set_content(ok.dump(), "application/json");
 }
 
 bool device_authorized(const ServerDeps& deps, const httplib::Request& req);
@@ -382,36 +433,15 @@ void run_http_server(ServerDeps deps) {
              res.set_content(R"({"cancelled":true})", "application/json");
            });
 
-  svr.Post("/v1/home/event", [&](const httplib::Request& req, httplib::Response& res) {
-    const std::string device_id = req.get_header_value("X-Device-Id");
-    const std::string token = bearer_token(req);
-    if (device_id.empty() || !deps.config.authorize_device(device_id, token)) {
-      res.status = 401;
-      res.set_content(R"({"error":"unauthorized"})", "application/json");
-      return;
-    }
-    nlohmann::json body;
-    try {
-      body = nlohmann::json::parse(req.body.empty() ? "{}" : req.body);
-    } catch (...) {
-      res.status = 400;
-      res.set_content(R"({"error":"invalid json"})", "application/json");
-      return;
-    }
-    const auto alert = home_alert_from_json(body);
-    if (!alert || !deps.hub) {
-      res.status = 400;
-      res.set_content(R"({"error":"unsupported home event"})", "application/json");
-      return;
-    }
-    if (!deps.hub->speak(device_id, alert->text, alert->kind, 0)) {
-      res.status = 500;
-      res.set_content(R"({"error":"could not queue"})", "application/json");
-      return;
-    }
-    nlohmann::json ok = {{"queued", true}, {"kind", alert->kind}};
-    res.set_content(ok.dump(), "application/json");
-  });
+  svr.Post("/v1/home/event",
+           [&](const httplib::Request& req, httplib::Response& res) {
+             handle_home_event_post(deps, req, res);
+           });
+  // Same body as home/event; routines and CI webhooks use this path.
+  svr.Post("/v1/events/webhook",
+           [&](const httplib::Request& req, httplib::Response& res) {
+             handle_home_event_post(deps, req, res);
+           });
 
   svr.Post("/v1/utterance", [&](const httplib::Request& req, httplib::Response& res) {
     const std::string device_id = req.get_header_value("X-Device-Id");
@@ -481,6 +511,30 @@ void run_http_server(ServerDeps deps) {
 
     const std::string turn_id = intercom::make_turn_id();
     start_streaming_turn(res, deps, device_id, transcript, turn_id, -1, std::move(context));
+  });
+
+  svr.Get("/v1/desk/latency", [&](const httplib::Request& req, httplib::Response& res) {
+    const std::string device_id = req.get_header_value("X-Device-Id");
+    const std::string token = bearer_token(req);
+    if (device_id.empty() || !deps.config.authorize_device(device_id, token)) {
+      res.status = 401;
+      res.set_content(R"({"error":"unauthorized"})", "application/json");
+      return;
+    }
+    const std::string path = req.has_param("path") ? req.get_param_value("path") : "";
+    nlohmann::json buckets = nlohmann::json::array();
+    for (const auto& b : deps.pipeline->latency_summary(device_id, path)) {
+      buckets.push_back({
+          {"path", b.path},
+          {"count", b.count},
+          {"ttfa_p50_ms", b.ttfa_p50_ms},
+          {"ttfa_p95_ms", b.ttfa_p95_ms},
+          {"stt_p50_ms", b.stt_p50_ms},
+      });
+    }
+    nlohmann::json j = {{"device_id", device_id}, {"buckets", buckets}};
+    res.status = 200;
+    res.set_content(j.dump(2), "application/json");
   });
 
   svr.Get("/v1/desk/memory/entries", [&](const httplib::Request& req, httplib::Response& res) {

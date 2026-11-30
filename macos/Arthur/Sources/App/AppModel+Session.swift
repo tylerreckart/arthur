@@ -173,6 +173,9 @@ extension AppModel {
     var probes = mcpProbes
     probes.removeValue(forKey: key)
     mcpProbes = probes
+    #if os(macOS)
+    McpKeychain.deleteBearer(server: key)
+    #endif
     persistMcpRegistry()
   }
 
@@ -240,6 +243,13 @@ extension AppModel {
 
   func turnContext(calendar: DeskContext) -> DeskContext {
     var context = calendar
+    context.sources.append(DeskContext.Source(
+      name: "initiative",
+      text: initiative.rawValue
+    ))
+    if let skill = stagedSkill {
+      context.sources.append(DeskContext.Source(name: "skill", text: skill.contextText))
+    }
     if seesFront {
       context.sources.append(contentsOf: FrontDesk.sources())
     }
@@ -277,6 +287,7 @@ extension AppModel {
     guard !lookInFlight, fileLoads == 0, stagedToken > 0, sentToken == stagedToken else { return }
     stagedFiles = []
     stagedShot = nil
+    stagedSkill = nil
     screenStaged = false
     stagedToken = 0
     sentToken = 0
