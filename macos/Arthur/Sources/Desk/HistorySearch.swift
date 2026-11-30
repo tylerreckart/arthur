@@ -3,6 +3,8 @@ import Foundation
 struct HistoryLine: Equatable {
   var id: UUID
   var text: String
+  var fromYou: Bool = false
+  var speakerName: String = ""
 }
 
 struct HistoryThread: Equatable {
@@ -19,6 +21,8 @@ struct HistoryHit: Equatable, Identifiable {
   var lineId: UUID
   var snippet: String
   var updatedAt: Date
+  var fromYou: Bool = false
+  var speakerName: String = ""
 
   var id: String { "\(conversationId.uuidString)-\(lineIndex)" }
 }
@@ -38,7 +42,9 @@ enum HistorySearch {
           lineIndex: index,
           lineId: line.id,
           snippet: snippet(line.text),
-          updatedAt: item.updatedAt
+          updatedAt: item.updatedAt,
+          fromYou: line.fromYou,
+          speakerName: line.speakerName
         ))
         if out.count == 40 { break }
       }
@@ -208,9 +214,7 @@ enum ConversationRecall {
   }
 
   private static func who(_ line: RecallLine) -> String {
-    if !line.fromYou { return "Arthur" }
-    let name = flat(line.speakerName, limit: 40)
-    return name.isEmpty ? "You" : name
+    ConversationList.speaker(fromYou: line.fromYou, speakerName: flat(line.speakerName, limit: 40))
   }
 
   private static func tail(_ lines: [String]) -> (lines: [String], omitted: Bool) {

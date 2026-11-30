@@ -15,29 +15,19 @@ struct SettingsView: View {
             .font(.caption).foregroundStyle(.secondary)
         }
         Section {
-          LabeledContent("Address") {
-            Text(model.config.httpAddress)
-              .font(.system(.body, design: .monospaced))
-              .lineLimit(1)
-              .minimumScaleFactor(0.6)
-          }
-          LabeledContent("Socket") {
-            Text(model.config.socketAddress)
-              .font(.system(.body, design: .monospaced))
-              .lineLimit(1)
-              .minimumScaleFactor(0.6)
-          }
-          LabeledContent("Status") {
-            Text(connectionStatus)
-              .foregroundStyle(model.phase == .disconnected ? Color.primary : Color.secondary)
-          }
-          LabeledContent("Device") {
-            Text(model.config.deviceId)
-          }
-          LabeledContent("Token") {
-            Text(model.config.deviceToken.isEmpty ? "missing" : "present")
-              .foregroundStyle(model.config.deviceToken.isEmpty ? .red : .secondary)
-          }
+          SettingsValue(title: "Address", value: model.config.httpAddress, monospaced: true)
+          SettingsValue(title: "Socket", value: model.config.socketAddress, monospaced: true)
+          SettingsValue(
+            title: "Status",
+            value: connectionStatus,
+            valueColor: model.phase == .disconnected ? Color.primary : Color.secondary
+          )
+          SettingsValue(title: "Device", value: model.config.deviceId, monospaced: true)
+          SettingsValue(
+            title: "Token",
+            value: model.config.deviceToken.isEmpty ? "missing" : "present",
+            valueColor: model.config.deviceToken.isEmpty ? .red : .secondary
+          )
         } header: {
           Text("Connection")
         } footer: {
@@ -56,11 +46,11 @@ struct SettingsView: View {
             }
             LabeledContent("HTTP") {
               TextField("8090", value: $model.config.httpPort, format: .number)
-                .frame(width: 80)
+                .multilineTextAlignment(.trailing)
             }
             LabeledContent("WebSocket") {
               TextField("8093", value: $model.config.wsPort, format: .number)
-                .frame(width: 80)
+                .multilineTextAlignment(.trailing)
             }
             Toggle("TLS", isOn: $model.config.tls)
             LabeledContent("Device") {
@@ -191,7 +181,6 @@ struct SettingsView: View {
               model.applySettings()
               dismiss()
             }
-            .font(.system(size: 13, weight: .semibold))
           }
         }
       }
@@ -288,6 +277,42 @@ struct SettingsView: View {
     }
     let system = AudioIO.captureDevice(preferredID: "")?.localizedName ?? "the current microphone"
     return "System default is \(system). Arthur follows it until you pick an input."
+  }
+}
+
+/// A settings fact. On a phone the value sits under the label so a long address can wrap.
+private struct SettingsValue: View {
+  var title: String
+  var value: String
+  var monospaced = false
+  var valueColor: Color = .primary
+
+  var body: some View {
+    DeskSpanHost { span in
+      if DeskMeasure.stacks(span) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(title)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+          valueText
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 4)
+      } else {
+        LabeledContent(title) {
+          valueText
+            .multilineTextAlignment(.trailing)
+            .lineLimit(3)
+        }
+      }
+    }
+  }
+
+  private var valueText: some View {
+    Text(value)
+      .font(monospaced ? .body.monospaced() : .body)
+      .foregroundStyle(valueColor)
+      .textSelection(.enabled)
   }
 }
 

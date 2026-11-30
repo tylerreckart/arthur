@@ -47,10 +47,11 @@ struct RoutinesDesk: View {
               if !item.phrase.isEmpty {
                 Text(item.phrase).font(.caption).foregroundStyle(Color.secondary)
               }
-              HStack {
+              DeskFlow(spacing: 16) {
                 Button("Complete") { model.finishSchedule(item.id, status: "completed") }
                 Button("Cancel") { model.finishSchedule(item.id, status: "canceled") }
-              }.buttonStyle(.borderless)
+              }
+              .buttonStyle(.borderless)
             }.padding(.vertical, 4)
           }
         } header: {

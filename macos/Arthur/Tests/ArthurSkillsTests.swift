@@ -32,13 +32,13 @@ final class ArthurSkillsTests: XCTestCase {
       "kokoro": ["ready": true],
       "arbiter": ["reachable": true],
     ]
-    XCTAssertNil(AppModel.healthFailure(from: ok))
+    XCTAssertNil(IntercomHealth.failure(from: ok))
     let bad: [String: Any] = [
       "ok": false,
       "whisper": ["ready": false],
       "kokoro": ["ready": true],
       "arbiter": ["reachable": false],
     ]
-    XCTAssertEqual(AppModel.healthFailure(from: bad), "whisper, arbiter down")
+    XCTAssertEqual(IntercomHealth.failure(from: bad), "whisper, arbiter down")
   }
 }

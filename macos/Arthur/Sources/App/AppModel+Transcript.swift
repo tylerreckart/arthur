@@ -263,7 +263,9 @@ extension AppModel {
         id: item.id,
         title: item.title,
         updatedAt: item.updatedAt,
-        lines: item.lines.map { HistoryLine(id: $0.id, text: $0.text) }
+        lines: item.lines.map {
+          HistoryLine(id: $0.id, text: $0.text, fromYou: $0.fromYou, speakerName: $0.speakerName)
+        }
       )
     }, query: historyQuery)
   }
