@@ -80,6 +80,7 @@ Optional `home` block: when `ha_base_url` and `ha_token` are set, hallway phrase
 
 - [`docs/api.md`](docs/api.md) — HTTP and WebSocket contract, Arbiter mapping, speak-back, Kokoro
 - [`docs/device.md`](docs/device.md) — PCM format, PTT flow, ESP32 endpoint, colocation
+- [`docs/host.md`](docs/host.md) — always-on Intercom+Arbiter host (systemd/launchd, health, Remote TLS)
 - [`config/intercom.example.json`](config/intercom.example.json) — daemon config
 - [`config/arthur.agent.json`](config/arthur.agent.json) — spoken-agent definition
 

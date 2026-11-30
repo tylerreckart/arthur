@@ -158,6 +158,9 @@ inline bool partial_due(std::size_t bytes, std::size_t last_bytes, bool in_fligh
 struct HomeAlert {
   std::string kind;
   std::string text;
+  // Webhook-only: skip TTS and push a quiet desk surface instead.
+  bool silent = false;
+  std::string title;
 };
 
 inline std::string timer_label(std::string_view raw) {
@@ -230,6 +233,29 @@ inline std::optional<HomeAlert> home_alert_from_json(const nlohmann::json& j) {
     std::string name = j.value("name", "");
     if (name.empty()) name = entity;
     return HomeAlert{"timer", timer_done_line(name)};
+  }
+  if (tag == "webhook") {
+    std::string name = timer_label(j.value("name", ""));
+    std::string text = j.value("text", "");
+    while (!text.empty() && (text.front() == ' ' || text.front() == '\n')) {
+      text.erase(text.begin());
+    }
+    while (!text.empty() && (text.back() == ' ' || text.back() == '\n')) {
+      text.pop_back();
+    }
+    if (text.size() > 280) text.resize(280);
+    for (char& c : text) {
+      if (c == '\r' || c == '\n' || c == '\t') c = ' ';
+    }
+    bool silent = j.value("silent", false);
+    if (text.empty() && name.empty()) return std::nullopt;
+    if (text.empty()) silent = true;
+    HomeAlert alert;
+    alert.kind = "webhook";
+    alert.silent = silent;
+    alert.title = name.empty() ? "Webhook" : name;
+    alert.text = silent ? (text.empty() ? name : text) : text;
+    return alert;
   }
   return std::nullopt;
 }

@@ -128,6 +128,33 @@ int main() {
   CHECK(!ha_idle_unknown.has_value());
   CHECK(!home_alert_from_json(nlohmann::json::parse(R"({"type":"weather"})")).has_value());
 
+  const auto hook = home_alert_from_json(nlohmann::json::parse(
+      R"({"kind":"webhook","name":"ci","text":"Build passed."})"));
+  CHECK(hook.has_value());
+  if (hook) {
+    CHECK(hook->kind == "webhook");
+    CHECK(!hook->silent);
+    CHECK(hook->title == "ci");
+    CHECK(hook->text == "Build passed.");
+  }
+  const auto silent_hook = home_alert_from_json(nlohmann::json::parse(
+      R"({"kind":"webhook","name":"ci","text":"Build passed.","silent":true})"));
+  CHECK(silent_hook.has_value());
+  if (silent_hook) {
+    CHECK(silent_hook->silent);
+    CHECK(silent_hook->title == "ci");
+    CHECK(silent_hook->text == "Build passed.");
+  }
+  const auto nameless = home_alert_from_json(
+      nlohmann::json::parse(R"({"kind":"webhook","name":"pager"})"));
+  CHECK(nameless.has_value());
+  if (nameless) {
+    CHECK(nameless->silent);
+    CHECK(nameless->title == "pager");
+  }
+  CHECK(!home_alert_from_json(nlohmann::json::parse(R"({"kind":"webhook"})"))
+             .has_value());
+
   if (g_fails != 0) {
     std::cerr << g_fails << " failure(s)\n";
     return 1;

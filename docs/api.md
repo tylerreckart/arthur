@@ -417,6 +417,11 @@ the same hooks. The WebSocket accepts `{"type":"home_event",...}` with the
 same body. These are short utterances on the speak-back queue. They are
 not a new fast-path intent.
 
+`POST /v1/events/webhook` is the same ingress for routine or CI hooks.
+`{"kind":"webhook","name":"ci","text":"Build passed."}` speaks the text.
+Add `"silent":true` (or omit `text`) to push a quiet desk surface instead
+of speaking. `POST /v1/home/event` accepts the same webhook body.
+
 While speech is confirmed, Intercom transcribes the audio so far and emits
 `{"type":"heard","text":"...","partial":true}`. The desk paints that text
 as it arrives. The final `heard` (no `partial`, or `partial` false) is the
