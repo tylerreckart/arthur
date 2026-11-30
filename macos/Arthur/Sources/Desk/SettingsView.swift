@@ -141,7 +141,7 @@ struct SettingsView: View {
           if model.screenLook, !ScreenLook.allowed {
             Button("Allow Screen Recording") { ScreenLook.requestAccess() }
           }
-          Toggle("Reminders, Finder, and Mail", isOn: $model.macTools)
+          Toggle("Reminders, Finder, Contacts, Notes, and Mail", isOn: $model.macTools)
           #endif
           Toggle("Wake word", isOn: $model.wakeWord)
           if model.wakeWord, model.wakeMuted {
@@ -156,7 +156,7 @@ struct SettingsView: View {
           #endif
         } footer: {
           #if os(macOS)
-          Text("Today and tomorrow stay on this Mac. Arthur does not read the app in front of you, your reminders, or the screen unless you turn that on. A file you drop is included with the next question. A change, a Mail draft, and opening something wait until you approve. He does not send mail. Wake word listens for “Arthur” and starts a hands-free turn. It stays off until you turn it on, and it stays quiet while the microphone is muted. Restart arbiter --api once after Arthur first writes these tools.")
+          Text("Today and tomorrow stay on this Mac. Arthur does not read the app in front of you, your reminders, contacts, notes, or the screen unless you turn that on. A file you drop is included with the next question. A change, a Mail draft, and opening something wait until you approve. He does not send mail. Wake word listens for “Arthur” and starts a hands-free turn. It stays off until you turn it on, and it stays quiet while the microphone is muted. Restart arbiter --api once after Arthur first writes these tools.")
           #else
           Text("Today and tomorrow stay on this device. Arthur does not put the list in the transcript. Attach a file with the paperclip; it goes with the next question. Wake word listens for “Arthur” and starts a hands-free turn. It stays off until you turn it on, and it stays quiet while the microphone is muted.")
           #endif
@@ -225,8 +225,14 @@ struct SettingsView: View {
   #endif
 
   private func mcpServer(for route: McpEditorRoute) -> McpServer? {
-    guard case .edit(let name) = route else { return nil }
-    return model.mcpServers.first { $0.name == name }
+    switch route {
+    case .edit(let name):
+      return model.mcpServers.first { $0.name == name }
+    case .preset(let preset):
+      return preset.server
+    case .add:
+      return nil
+    }
   }
 
   #if os(macOS)
