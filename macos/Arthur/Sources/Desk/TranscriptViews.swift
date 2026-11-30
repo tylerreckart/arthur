@@ -39,40 +39,41 @@ struct SpeakBackBanner: View {
   var dismiss: () -> Void
 
   var body: some View {
-    HStack(alignment: .top, spacing: 10) {
-      Image(systemName: notice.muted ? "bell.slash.fill" : "bell.fill")
-        .foregroundStyle(.primary)
-        .padding(.top, 1)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(notice.title)
-          .font(.callout.weight(.semibold))
+    DeskSpanHost { span in
+      HStack(alignment: .top, spacing: 10) {
+        Image(systemName: notice.muted ? "bell.slash.fill" : "bell.fill")
           .foregroundStyle(.primary)
-        Text(notice.message)
-          .font(.callout)
-          .foregroundStyle(.primary)
-          .textSelection(.enabled)
-          .frame(maxWidth: .infinity, alignment: .leading)
-        if notice.muted, !notice.spokenText.isEmpty {
-          Text("Arthur spoke a reminder (muted)")
-            .font(.caption)
-            .foregroundStyle(.secondary)
+          .padding(.top, 1)
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(notice.title)
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(.primary)
+          Text(notice.message)
+            .font(.callout)
+            .foregroundStyle(.primary)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          if notice.muted, !notice.spokenText.isEmpty {
+            Text("Arthur spoke a reminder (muted)")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
         }
+        Button(action: dismiss) {
+          Image(systemName: "xmark")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: DeskMeasure.hit(span), height: DeskMeasure.hit(span))
+        }
+        .buttonStyle(.plain)
+        .help("Dismiss")
+        .accessibilityLabel("Dismiss reminder")
       }
-      Button(action: dismiss) {
-        Image(systemName: "xmark")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
-          .frame(width: 18, height: 18)
-      }
-      .buttonStyle(.plain)
-      .help("Dismiss")
-      .accessibilityLabel("Dismiss reminder")
+      .padding(.horizontal, 12)
+      .padding(.vertical, 8)
+      .background(.quaternary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 8)
-    .background(.quaternary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel("\(notice.title), \(notice.message)")
   }
 }
 
@@ -83,32 +84,49 @@ struct ErrorBanner: View {
   private func modelReconnect() { model.reconnect() }
 
   var body: some View {
-    HStack(alignment: .top, spacing: 8) {
-      Image(systemName: "exclamationmark.circle.fill")
-        .foregroundStyle(ArthurTheme.error)
-        .padding(.top, 1)
-        .accessibilityHidden(true)
-      Text(text)
-        .font(.callout)
-        .foregroundStyle(.primary)
-        .textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
+    DeskSpanHost { span in
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: 8) {
+          Image(systemName: "exclamationmark.circle.fill")
+            .foregroundStyle(ArthurTheme.error)
+            .padding(.top, 1)
+            .accessibilityHidden(true)
+          Text(text)
+            .font(.callout)
+            .foregroundStyle(.primary)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          if !DeskMeasure.stacks(span) {
+            errorActions(span)
+          }
+        }
+        if DeskMeasure.stacks(span) {
+          errorActions(span)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+      }
+      .padding(.horizontal, 12)
+      .padding(.vertical, 8)
+      .background(.quaternary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+  }
+
+  private func errorActions(_ span: DeskSpan) -> some View {
+    HStack(spacing: 4) {
       Button("Retry") { modelReconnect() }
-        .font(.callout.weight(.semibold))
+        .font(.body.weight(.semibold))
+        .frame(minHeight: DeskMeasure.hit(span))
         .accessibilityLabel("Retry connection")
       Button(action: dismiss) {
         Image(systemName: "xmark")
-          .font(.caption.weight(.semibold))
+          .font(.body.weight(.semibold))
           .foregroundStyle(.secondary)
-          .frame(width: 18, height: 18)
+          .frame(width: DeskMeasure.hit(span), height: DeskMeasure.hit(span))
       }
       .buttonStyle(.plain)
       .help("Dismiss")
       .accessibilityLabel("Dismiss")
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 8)
-    .background(.quaternary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
   }
 }
 
@@ -122,17 +140,19 @@ struct StarterChip: View {
   }
 
   var body: some View {
-    Button(action: action) {
-      Text(title)
-        .font(.callout)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+    DeskSpanHost { span in
+      Button(action: action) {
+        Text(title)
+          .font(.callout)
+          .padding(.horizontal, 14)
+          .frame(minHeight: DeskMeasure.hit(span))
+      }
+      .buttonStyle(.plain)
+      .buttonBorderShape(.capsule)
+      .glassEffect(.regular.interactive(), in: Capsule())
+      .clipShape(Capsule())
+      .help(title)
     }
-    .buttonStyle(.plain)
-    .buttonBorderShape(.capsule)
-    .glassEffect(.regular.interactive(), in: Capsule())
-    .clipShape(Capsule())
-    .help(title)
   }
 }
 
@@ -509,8 +529,7 @@ struct UserCopy: View {
 
   private var caption: String {
     if liveLast { return "You · …" }
-    let name = speakerName.trimmingCharacters(in: .whitespacesAndNewlines)
-    return name.isEmpty ? "You" : name
+    return ConversationList.speaker(fromYou: true, speakerName: speakerName)
   }
 
   var body: some View {

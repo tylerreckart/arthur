@@ -56,9 +56,17 @@ struct McpSettingsSection: View {
 
   private var footerCopy: String {
     if model.arbiterReachable {
+      #if os(macOS)
       return "Connect talks to the server from this Mac. Saving registers it with Arbiter for the next voice turn."
+      #else
+      return "Connect talks to the server from this device. Saving registers it with Arbiter for the next voice turn."
+      #endif
     }
+    #if os(macOS)
     return "Saved on this Mac. Intercom cannot reach Arbiter right now, so a voice turn will not see these servers until Arbiter is back."
+    #else
+    return "Saved on this device. Intercom cannot reach Arbiter right now, so a voice turn will not see these servers until Arbiter is back."
+    #endif
   }
 }
 
@@ -68,40 +76,66 @@ private struct McpServerRow: View {
   var onRemove: () -> Void
 
   var body: some View {
-    HStack(alignment: .center, spacing: 10) {
-      NavigationLink(value: McpEditorRoute.edit(server.name)) {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(server.name)
-            .font(.body)
-          Text(server.endpointLine)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .truncationMode(.middle)
-          Text(statusLabel)
-            .font(.caption)
-            .foregroundStyle(statusColor)
-            .lineLimit(2)
+    DeskSpanHost { span in
+      if DeskMeasure.stacks(span) {
+        VStack(alignment: .leading, spacing: 8) {
+          serverLink
+          HStack(spacing: 12) {
+            enabledToggle(compact: false)
+            removeMenu(span)
+          }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        HStack(alignment: .center, spacing: 10) {
+          serverLink
+          enabledToggle(compact: true)
+          removeMenu(span)
+        }
       }
-      Toggle("Enabled", isOn: Binding(
-        get: { server.enabled },
-        set: { model.setMcpEnabled(server.name, $0) }
-      ))
-      .labelsHidden()
-      .toggleStyle(.switch)
-      .controlSize(.small)
-      Menu {
-        Button("Remove", role: .destructive, action: onRemove)
-      } label: {
-        Image(systemName: "ellipsis.circle")
-      }
-      .menuStyle(.borderlessButton)
-      .fixedSize()
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel("\(server.name), \(server.transportLabel), \(server.endpointLine), \(statusLabel)")
+  }
+
+  private var serverLink: some View {
+    NavigationLink(value: McpEditorRoute.edit(server.name)) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(server.name)
+          .font(.body)
+        Text(server.endpointLine)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .lineLimit(2)
+          .truncationMode(.middle)
+        Text(statusLabel)
+          .font(.subheadline)
+          .foregroundStyle(statusColor)
+          .lineLimit(2)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+
+  private func enabledToggle(compact: Bool) -> some View {
+    Toggle("Enabled", isOn: Binding(
+      get: { server.enabled },
+      set: { model.setMcpEnabled(server.name, $0) }
+    ))
+    .labelsHidden()
+    .toggleStyle(.switch)
+    .controlSize(compact ? .small : .regular)
+    .frame(minHeight: compact ? nil : DeskMeasure.minimumHit, alignment: .leading)
+  }
+
+  private func removeMenu(_ span: DeskSpan) -> some View {
+    Menu {
+      Button("Remove", role: .destructive, action: onRemove)
+    } label: {
+      Image(systemName: "ellipsis.circle")
+        .frame(width: DeskMeasure.hit(span), height: DeskMeasure.hit(span))
+    }
+    .menuStyle(.borderlessButton)
+    .accessibilityLabel("Remove \(server.name)")
   }
 
   private var statusLabel: String {

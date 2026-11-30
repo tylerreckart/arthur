@@ -47,25 +47,26 @@ struct SubAgentDesk: View {
               .foregroundStyle(Color.secondary)
           }
           ForEach(model.subAgents) { agent in
-            HStack(alignment: .center, spacing: 10) {
+            DeskFlow {
               NavigationLink(value: SubAgentRoute.edit(agent.id)) {
                 VStack(alignment: .leading, spacing: 2) {
                   Text(agent.name)
                   Text(subtitle(agent))
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
                   if !agent.goal.isEmpty {
                     Text(agent.goal)
-                      .font(.caption)
+                      .font(.subheadline)
                       .foregroundStyle(.secondary)
-                      .lineLimit(2)
+                      .lineLimit(3)
                   }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
               }
               Button("Remove") { confirmRemove = agent }
                 .buttonStyle(.borderless)
+                .frame(minHeight: DeskMeasure.minimumHit, alignment: .leading)
             }
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)

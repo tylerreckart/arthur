@@ -143,25 +143,67 @@ struct ActivityPanel: View {
   }
 
   private var connectionRow: some View {
-    HStack(spacing: 8) {
-      Circle().fill(model.phase == .disconnected || model.phase == .connecting ? ArthurTheme.error : Color(red: 0.40, green: 0.72, blue: 0.52))
-        .frame(width: 8, height: 8)
-      VStack(alignment: .leading, spacing: 1) {
-        Text(model.chromeLabel).font(.callout.weight(.semibold))
-        Text(model.chromeDetail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+    DeskSpanHost { span in
+      Group {
+        if DeskMeasure.stacks(span) {
+          VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+              connectionMark.padding(.top, 6)
+              connectionStatus
+            }
+            connectionExtras(span)
+          }
+        } else {
+          HStack(spacing: 8) {
+            connectionMark
+            connectionStatus
+            Spacer(minLength: 8)
+            connectionExtras(span)
+          }
+        }
       }
-      Spacer()
+      .padding(12)
+      .arthurPlate(radius: 16)
+      .accessibilityElement(children: .contain)
+    }
+  }
+
+  private var connectionMark: some View {
+    Circle()
+      .fill(model.phase == .disconnected || model.phase == .connecting ? ArthurTheme.error : Color(red: 0.40, green: 0.72, blue: 0.52))
+      .frame(width: 8, height: 8)
+  }
+
+  private var connectionStatus: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Text(model.chromeLabel).font(.callout.weight(.semibold))
+      Text(model.chromeDetail).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("Connection: \(model.chromeLabel). \(model.chromeDetail)")
+  }
+
+  private func connectionExtras(_ span: DeskSpan) -> some View {
+    let layout = DeskMeasure.stacks(span)
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: 8))
+    return layout {
       if model.phase == .disconnected || model.phase == .connecting {
         Button("Reconnect") { model.reconnect() }
           .buttonStyle(.plain)
-          .font(.callout.weight(.semibold))
+          .font(.body.weight(.semibold))
+          .frame(minHeight: DeskMeasure.hit(span), alignment: .leading)
           .accessibilityLabel("Reconnect to Arthur")
       }
-      if model.wakeWord { Text(model.wakeMuted ? "Wake muted" : "Wake on").font(.caption).foregroundStyle(.secondary) }
-      Text(model.micGranted ? "Mic on" : "Mic off").font(.caption).foregroundStyle(.secondary)
-    }.padding(12).arthurPlate(radius: 16)
-      .accessibilityElement(children: .contain)
-      .accessibilityLabel("Connection: \(model.chromeDetail)")
+      if model.wakeWord {
+        Text(model.wakeMuted ? "Wake muted" : "Wake on")
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+      }
+      Text(model.micGranted ? "Mic on" : "Mic off")
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+    }
   }
 
   @ViewBuilder

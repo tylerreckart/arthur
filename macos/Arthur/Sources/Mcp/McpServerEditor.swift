@@ -401,13 +401,11 @@ struct McpServerEditor: View {
         TextField("90000", text: $draft.initTimeoutMs)
           .textFieldStyle(.roundedBorder)
           .multilineTextAlignment(.trailing)
-          .frame(width: 100)
       }
       LabeledContent("Call ms") {
         TextField("30000", text: $draft.callTimeoutMs)
           .textFieldStyle(.roundedBorder)
           .multilineTextAlignment(.trailing)
-          .frame(width: 100)
       }
     } footer: {
       Text("Used when Arbiter calls this server during a voice turn.")
@@ -530,22 +528,37 @@ private struct McpPairRow: View {
   var onRemove: () -> Void
 
   var body: some View {
-    HStack(spacing: 8) {
-      TextField(namePrompt, text: $name)
-        .textFieldStyle(.roundedBorder)
-        .font(.system(size: 13, design: .monospaced))
-        .frame(width: 168)
-      TextField(valuePrompt, text: $value)
-        .textFieldStyle(.roundedBorder)
-        .font(.system(size: 13, design: .monospaced))
-      Button(action: onRemove) {
-        Image(systemName: "minus.circle")
+    DeskSpanHost { span in
+      if DeskMeasure.stacks(span) {
+        VStack(alignment: .leading, spacing: 8) {
+          TextField(namePrompt, text: $name)
+            .textFieldStyle(.roundedBorder)
+            .font(.body.monospaced())
+          TextField(valuePrompt, text: $value)
+            .textFieldStyle(.roundedBorder)
+            .font(.body.monospaced())
+          Button("Remove", action: onRemove)
+            .frame(minHeight: DeskMeasure.minimumHit, alignment: .leading)
+        }
+      } else {
+        HStack(spacing: 8) {
+          TextField(namePrompt, text: $name)
+            .textFieldStyle(.roundedBorder)
+            .font(.body.monospaced())
+          TextField(valuePrompt, text: $value)
+            .textFieldStyle(.roundedBorder)
+            .font(.body.monospaced())
+          Button(action: onRemove) {
+            Image(systemName: "minus.circle")
+              .frame(width: DeskMeasure.regularHit, height: DeskMeasure.regularHit)
+          }
+          .buttonStyle(.borderless)
+          .help("Remove")
+          .accessibilityLabel("Remove")
+        }
+        .frame(minHeight: DeskMeasure.regularHit)
       }
-      .buttonStyle(.borderless)
-      .help("Remove")
-      .accessibilityLabel("Remove")
     }
-    .frame(minHeight: 32)
   }
 }
 
@@ -559,12 +572,12 @@ private struct McpTextField: View {
   var body: some View {
     TextField(placeholder, text: $text)
       .textFieldStyle(.roundedBorder)
-      .font(.system(size: 13, design: .monospaced))
+      .font(.body.monospaced())
       .focused($focused)
       .onSubmit(onSubmit)
       .onAppear {
         if autofocus { focused = true }
       }
-      .frame(maxWidth: .infinity, minHeight: 32)
+      .frame(maxWidth: .infinity, minHeight: DeskMeasure.minimumHit)
   }
 }

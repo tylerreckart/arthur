@@ -198,7 +198,8 @@ struct ContentView: View {
   /// iPhone shows the conversation full screen. iPad keeps the list beside it.
   private func revealConversation() {
     #if !os(macOS)
-    if horizontalSizeClass == .compact {
+    let span = DeskMeasure.span(compact: horizontalSizeClass == .compact)
+    if DeskMeasure.opensConversationAlone(span) {
       columnVisibility = .detailOnly
     }
     #endif
@@ -214,9 +215,9 @@ struct ContentView: View {
 
   private var transcriptInset: CGFloat {
     #if os(macOS)
-    22
+    DeskMeasure.contentInset(.pad)
     #else
-    horizontalSizeClass == .compact ? 16 : 28
+    DeskMeasure.contentInset(DeskMeasure.span(compact: horizontalSizeClass == .compact))
     #endif
   }
 
@@ -333,8 +334,9 @@ struct ContentView: View {
             if model.canRevealEarlier {
               Button("Earlier") { model.revealEarlier() }
                 .buttonStyle(.plain)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
+                .frame(minHeight: DeskMeasure.minimumHit, alignment: .leading)
             }
             ForEach(clusters) { cluster in
               TranscriptClusterView(
@@ -518,25 +520,31 @@ struct ContentView: View {
   }
 
   private var emptyState: some View {
-    VStack(spacing: 22) {
-      ArthurMarkTile(size: 56, shadows: false)
-      VStack(spacing: 10) {
-        Text("Hello.")
-          .font(.largeTitle)
-        Text(emptyHint)
-          .font(.body)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
-      }
-      if !model.holding {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 8) { starterChips }
-          VStack(spacing: 8) { starterChips }
+    DeskSpanHost { span in
+      VStack(spacing: 22) {
+        ArthurMarkTile(size: 56, shadows: false)
+        VStack(spacing: 10) {
+          Text("Hello.")
+            .font(.largeTitle)
+          Text(emptyHint)
+            .font(.body)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+        }
+        if !model.holding {
+          if DeskMeasure.stacks(span) {
+            VStack(spacing: 8) { starterChips }
+          } else {
+            ViewThatFits(in: .horizontal) {
+              HStack(spacing: 8) { starterChips }
+              VStack(spacing: 8) { starterChips }
+            }
+          }
         }
       }
+      .padding(.horizontal, DeskMeasure.contentInset(span))
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-    .padding(.horizontal, 28)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
   private var emptyHint: String {
@@ -628,14 +636,16 @@ struct ContentView: View {
     Button {
       jumpToLatest(proxy)
     } label: {
-      HStack(spacing: 5) {
-        Image(systemName: "chevron.down")
-          .font(.caption.weight(.semibold))
-        Text("Jump to latest")
-          .font(.caption.weight(.semibold))
+      DeskSpanHost { span in
+        HStack(spacing: 5) {
+          Image(systemName: "chevron.down")
+            .font(.subheadline.weight(.semibold))
+          Text("Jump to latest")
+            .font(.subheadline.weight(.semibold))
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: DeskMeasure.hit(span))
       }
-      .padding(.horizontal, 12)
-      .padding(.vertical, 6)
     }
     .buttonStyle(.borderless)
     .glassEffect()

@@ -41,19 +41,21 @@ struct MemoryDesk: View {
               if !fact.content.isEmpty {
                 Text(fact.content).font(.callout).foregroundStyle(Color.secondary).lineLimit(4)
               }
-              HStack {
+              DeskFlow(spacing: 16) {
                 Button("Edit") { model.beginMemoryEdit(fact) }
                 Button("Remove") { model.removeMemory(fact) }
-              }.buttonStyle(.borderless)
+              }
+              .buttonStyle(.borderless)
               // Edit form lives directly under the row it edits.
               if model.editingMemory, model.editingMemoryId == fact.id {
                 TextField("Title", text: $model.memoryEditTitle)
                 TextField("Fact", text: $model.memoryEditContent, axis: .vertical)
-                HStack {
+                DeskFlow(spacing: 16) {
                   Button("Save") { model.saveMemoryEdit() }
                     .disabled(model.memoryEditTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                   Button("Cancel") { model.editingMemory = false }
-                }.buttonStyle(.borderless)
+                }
+                .buttonStyle(.borderless)
               }
             }.padding(.vertical, 4)
           }
@@ -76,11 +78,12 @@ struct MemoryDesk: View {
                 .accessibilityLabel("New time for \(item.message.isEmpty ? item.phrase : item.message)")
               Text("Arthur will hear: \(ReschedulePhrase.phrase(for: model.rescheduleDates[item.id] ?? ReschedulePhrase.defaultDate()))")
                 .font(.caption).foregroundStyle(Color.secondary)
-              HStack {
+              DeskFlow(spacing: 16) {
                 Button("Reschedule") { model.reschedule(item) }
                 Button("Complete") { model.finishSchedule(item.id, status: "completed") }
                 Button("Cancel") { model.finishSchedule(item.id, status: "canceled") }
-              }.buttonStyle(.borderless)
+              }
+              .buttonStyle(.borderless)
             }.padding(.vertical, 4)
           }
         } header: { Text("Schedules") }
@@ -92,10 +95,11 @@ struct MemoryDesk: View {
           ForEach(model.deskTodos) { item in
             VStack(alignment: .leading, spacing: 6) {
               Text(item.subject).font(.body.weight(.semibold))
-              HStack {
+              DeskFlow(spacing: 16) {
                 Button("Complete") { model.finishTodo(item.id, status: "completed") }
                 Button("Cancel") { model.finishTodo(item.id, status: "canceled") }
-              }.buttonStyle(.borderless)
+              }
+              .buttonStyle(.borderless)
             }.padding(.vertical, 4)
           }
         } header: { Text("Todos") }

@@ -145,23 +145,9 @@ struct ConversationSidebar: View {
                   onOpen()
                 }
               } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(hit.title)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                  Text(hit.snippet)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
+                ConversationRowLabel(facts: searchFacts(hit))
               }
               .buttonStyle(.plain)
-              .accessibilityLabel("\(hit.title), \(hit.snippet)")
             }
           }
         }
@@ -181,13 +167,12 @@ struct ConversationSidebar: View {
                 onOpen()
               }
             } label: {
-              conversationRow(item)
+              ConversationRowLabel(facts: facts(item))
             }
             .buttonStyle(.plain)
             .listRowBackground(
               item.id == model.activeConversationId ? Color.primary.opacity(0.08) : nil
             )
-            .accessibilityLabel("\(item.title), \(preview(item)), \(touchStamp(item.updatedAt))")
           }
         }
       }
@@ -219,19 +204,9 @@ struct ConversationSidebar: View {
           Button {
             model.openHistory(hit)
           } label: {
-            VStack(alignment: .leading, spacing: 3) {
-              Text(hit.title)
-                .font(.body)
-                .lineLimit(1)
-              Text(hit.snippet)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-            }
-            .padding(.vertical, 4)
+            ConversationRowLabel(facts: searchFacts(hit))
           }
           .buttonStyle(.plain)
-          .accessibilityLabel("\(hit.title), \(hit.snippet)")
         }
       }
       .listStyle(.sidebar)
@@ -245,17 +220,8 @@ struct ConversationSidebar: View {
   private var conversationList: some View {
     List(selection: selection) {
       ForEach(model.listedConversations) { item in
-        VStack(alignment: .leading, spacing: 3) {
-          Text(item.title)
-            .font(.body)
-            .lineLimit(2)
-          Text(stamp(item.updatedAt))
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 4)
-        .tag(item.id)
-        .accessibilityLabel("\(item.title), \(stamp(item.updatedAt))")
+        ConversationRowLabel(facts: facts(item))
+          .tag(item.id)
       }
     }
     .listStyle(.sidebar)
@@ -274,14 +240,32 @@ struct ConversationSidebar: View {
   }
   #endif
 
-  #if os(macOS)
-  private func stamp(_ date: Date) -> String {
-    if Calendar.current.isDateInToday(date) {
-      return date.formatted(date: .omitted, time: .shortened)
-    }
-    return date.formatted(date: .abbreviated, time: .omitted)
+  private func facts(_ item: DeskConversation) -> ConversationRowFacts {
+    ConversationList.facts(
+      title: item.title,
+      lines: item.lines.map {
+        ConversationVoice(fromYou: $0.fromYou, speakerName: $0.speakerName, text: $0.text)
+      },
+      updatedAt: item.updatedAt,
+      open: item.id == model.activeConversationId
+    )
   }
-  #endif
+
+  private func searchFacts(_ hit: HistoryHit) -> ConversationRowFacts {
+    let preview = ConversationList.spoken(hit.snippet, fromYou: hit.fromYou, speakerName: hit.speakerName)
+      ?? hit.snippet
+    let stamp = ConversationList.stamp(hit.updatedAt)
+    let open = hit.conversationId == model.activeConversationId
+    return ConversationRowFacts(
+      title: hit.title,
+      preview: preview,
+      stamp: stamp,
+      open: open,
+      accessibilityLabel: ConversationList.accessibilityLabel(
+        title: hit.title, preview: preview, stamp: stamp, open: open
+      )
+    )
+  }
 
   #if !os(macOS)
   private var searching: Bool {
@@ -295,14 +279,20 @@ struct ConversationSidebar: View {
     }
   }
 
-  private func conversationRow(_ item: DeskConversation) -> some View {
+  #endif
+}
+
+struct ConversationRowLabel: View {
+  var facts: ConversationRowFacts
+
+  var body: some View {
     HStack(alignment: .top, spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(item.title)
-          .font(.body.weight(item.id == model.activeConversationId ? .semibold : .regular))
+        Text(facts.title)
+          .font(.body.weight(facts.open ? .semibold : .regular))
           .foregroundStyle(.primary)
           .lineLimit(1)
-        Text(preview(item))
+        Text(facts.preview)
           .font(.subheadline)
           .foregroundStyle(.secondary)
           .lineLimit(2)
@@ -310,10 +300,11 @@ struct ConversationSidebar: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       VStack(alignment: .trailing, spacing: 8) {
-        Text(touchStamp(item.updatedAt))
+        Text(facts.stamp)
           .font(.caption)
           .foregroundStyle(.secondary)
-        if item.id == model.activeConversationId {
+          .lineLimit(1)
+        if facts.open {
           Circle()
             .fill(Color.accentColor)
             .frame(width: 8, height: 8)
@@ -321,31 +312,10 @@ struct ConversationSidebar: View {
         }
       }
     }
-    .padding(.vertical, 8)
+    .padding(.vertical, 6)
+    .frame(maxWidth: .infinity, minHeight: DeskMeasure.minimumHit, alignment: .leading)
     .contentShape(Rectangle())
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(facts.accessibilityLabel)
   }
-
-  private func preview(_ item: DeskConversation) -> String {
-    guard let line = item.lines.last(where: {
-      !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }) else {
-      return "Nothing yet"
-    }
-    let who = line.fromYou ? "You" : "Arthur"
-    let flat = line.text
-      .replacingOccurrences(of: "\n", with: " ")
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-    return "\(who): \(flat)"
-  }
-
-  private func touchStamp(_ date: Date) -> String {
-    if Calendar.current.isDateInToday(date) {
-      return date.formatted(date: .omitted, time: .shortened)
-    }
-    if Calendar.current.isDateInYesterday(date) {
-      return "Yesterday"
-    }
-    return date.formatted(.dateTime.month(.abbreviated).day())
-  }
-  #endif
 }
