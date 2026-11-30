@@ -114,6 +114,7 @@ final class ArthurCalendarTests: XCTestCase {
     XCTAssertFalse(line.contains("Design review"))
     let url = FileManager.default.temporaryDirectory
       .appendingPathComponent("arthur-audit-\(UUID().uuidString).jsonl")
+    defer { try? FileManager.default.removeItem(at: url) }
     ActionAudit.append(tool: "calendar.move", args: args, approvedBy: "", result: "pending", to: url)
     ActionAudit.append(tool: "calendar.move", args: args, approvedBy: "voice", result: "done", to: url)
     ActionAudit.append(tool: "calendar.move", args: args, approvedBy: "undo", result: "undone", to: url)
@@ -122,6 +123,38 @@ final class ArthurCalendarTests: XCTestCase {
     XCTAssertTrue(rows[0].contains("pending"))
     XCTAssertTrue(rows[1].contains("done"))
     XCTAssertTrue(rows[2].contains("undone"))
+  }
+
+  func testAuditLedgerReadsNewestFirst() throws {
+    let args = ["title": "Standup"]
+    let url = FileManager.default.temporaryDirectory
+      .appendingPathComponent("arthur-audit-ledger-\(UUID().uuidString).jsonl")
+    defer { try? FileManager.default.removeItem(at: url) }
+    ActionAudit.append(tool: "calendar.add", args: args, approvedBy: "card", result: "done", to: url)
+    ActionAudit.append(tool: "finder.reveal", args: ["path": "/tmp"], approvedBy: "voice", result: "dismissed", to: url)
+    ActionAudit.append(tool: "calendar.move", args: args, approvedBy: "undo", result: "undone", to: url)
+    let recent = ActionAudit.loadRecent(from: url, limit: 2)
+    XCTAssertEqual(recent.count, 2)
+    XCTAssertEqual(recent[0].tool, "calendar.move")
+    XCTAssertEqual(recent[0].result, "undone")
+    XCTAssertEqual(recent[0].approvedBy, "undo")
+    XCTAssertEqual(recent[0].outcomeLabel, "Undone")
+    XCTAssertEqual(recent[1].tool, "finder.reveal")
+    XCTAssertEqual(recent[1].outcomeLabel, "Denied")
+    let parsed = ActionAudit.parseLine(
+      ActionAudit.line(
+        at: Date(timeIntervalSince1970: 0),
+        tool: "mail.draft",
+        args: [:],
+        approvedBy: "card",
+        result: "done"
+      )
+    )
+    XCTAssertEqual(parsed?.tool, "mail.draft")
+    XCTAssertEqual(parsed?.approvedBy, "card")
+    XCTAssertEqual(parsed?.outcomeLabel, "Approved")
+    XCTAssertNil(ActionAudit.parseLine("{not-json"))
+    XCTAssertEqual(ActionAudit.loadRecent(from: url, limit: 0), [])
   }
 
   func testWriteToolStaysPending() {

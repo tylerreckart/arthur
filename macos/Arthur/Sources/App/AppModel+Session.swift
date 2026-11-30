@@ -173,6 +173,9 @@ extension AppModel {
     var probes = mcpProbes
     probes.removeValue(forKey: key)
     mcpProbes = probes
+    #if os(macOS)
+    McpKeychain.deleteBearer(server: key)
+    #endif
     persistMcpRegistry()
   }
 

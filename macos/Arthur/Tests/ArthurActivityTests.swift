@@ -37,4 +37,20 @@ final class ArthurActivityTests: XCTestCase {
     XCTAssertEqual(DeskLoadState.failed("nope").failureMessage, "nope")
     XCTAssertNil(DeskLoadState.loaded.failureMessage)
   }
+
+  func testBearerSecretsPreferKeychainOverlay() {
+    let file = McpServer.hosted(
+      name: "notion",
+      url: "https://mcp.example/sse",
+      headers: ["Authorization": "Bearer file-token"]
+    )
+    let local = McpServer.stdio(name: "playwright", command: "npx", args: ["-y", "@playwright/mcp@latest"])
+    let overlaid = McpBearerSecrets.overlay([file, local]) { name in
+      name == "notion" ? "Bearer keychain-token" : nil
+    }
+    XCTAssertEqual(McpBearerSecrets.authorization(from: overlaid[0]), "Bearer keychain-token")
+    XCTAssertNil(McpBearerSecrets.authorization(from: overlaid[1]))
+    let untouched = McpBearerSecrets.overlay([file]) { _ in nil }
+    XCTAssertEqual(McpBearerSecrets.authorization(from: untouched[0]), "Bearer file-token")
+  }
 }

@@ -41,6 +41,31 @@ enum ClockPhrase {
   }
 }
 
+/// One approve / deny / undo line from the local audit trail.
+struct ActionAuditEntry: Equatable, Identifiable, Sendable {
+  var tool: String
+  var timeRaw: String
+  var time: Date?
+  var result: String
+  var approvedBy: String
+  var argsHash: String
+
+  var id: String { "\(timeRaw)|\(tool)|\(result)|\(approvedBy)|\(argsHash)" }
+
+  /// Short label for the desk ledger (Approve, Deny, Undo, …).
+  var outcomeLabel: String {
+    switch result {
+    case "done": return "Approved"
+    case "dismissed": return "Denied"
+    case "undone": return "Undone"
+    case "pending": return "Pending"
+    default:
+      if result.isEmpty { return "Recorded" }
+      return result.prefix(1).uppercased() + result.dropFirst()
+    }
+  }
+}
+
 /// Append-only local record of a write. Arguments stay a hash.
 enum ActionAudit {
   static func hashArgs(_ args: [String: String]) -> String {
@@ -88,6 +113,47 @@ enum ActionAudit {
     defer { try? handle.close() }
     _ = try? handle.seekToEnd()
     try? handle.write(contentsOf: Data((text + "\n").utf8))
+  }
+
+  static func parseLine(_ text: String) -> ActionAuditEntry? {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty,
+          let data = trimmed.data(using: .utf8),
+          let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    else { return nil }
+    let tool = object["tool"] as? String ?? ""
+    guard !tool.isEmpty else { return nil }
+    let timeRaw = object["time"] as? String ?? ""
+    let result = object["result"] as? String ?? ""
+    let approvedBy = object["approved_by"] as? String ?? ""
+    let argsHash = object["args_hash"] as? String ?? ""
+    var parsed: Date?
+    if !timeRaw.isEmpty {
+      parsed = ISO8601DateFormatter().date(from: timeRaw)
+    }
+    return ActionAuditEntry(
+      tool: tool,
+      timeRaw: timeRaw,
+      time: parsed,
+      result: result,
+      approvedBy: approvedBy,
+      argsHash: argsHash
+    )
+  }
+
+  /// Newest first. Skips blank or malformed lines.
+  static func loadRecent(from url: URL = defaultURL, limit: Int = 50) -> [ActionAuditEntry] {
+    guard limit > 0,
+          let text = try? String(contentsOf: url, encoding: .utf8)
+    else { return [] }
+    var entries: [ActionAuditEntry] = []
+    entries.reserveCapacity(min(limit, 64))
+    for line in text.split(separator: "\n", omittingEmptySubsequences: false).reversed() {
+      guard let entry = parseLine(String(line)) else { continue }
+      entries.append(entry)
+      if entries.count >= limit { break }
+    }
+    return entries
   }
 
   static var defaultURL: URL {

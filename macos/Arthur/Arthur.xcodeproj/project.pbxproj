@@ -24,6 +24,8 @@
 		A10000000000000000000056 /* Surface/JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000057 /* Surface/JSONValue.swift */; };
 		A10000000000000000000059 /* Desk/SubAgents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000058 /* Desk/SubAgents.swift */; };
 		A10000000000000000000066 /* App/IntercomEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000065 /* App/IntercomEndpoint.swift */; };
+		A10000000000000000000070 /* Mcp/McpConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000068 /* Mcp/McpConfig.swift */; };
+		A10000000000000000000071 /* Mcp/McpSecrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000069 /* Mcp/McpSecrets.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,6 +53,8 @@
 		A10000000000000000000061 /* Arthur-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Arthur-Debug.xcconfig"; sourceTree = "<group>"; };
 		A10000000000000000000062 /* Arthur-Remote.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Arthur-Remote.xcconfig"; sourceTree = "<group>"; };
 		A10000000000000000000065 /* App/IntercomEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/IntercomEndpoint.swift; sourceTree = "<group>"; };
+		A10000000000000000000068 /* Mcp/McpConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mcp/McpConfig.swift; sourceTree = "<group>"; };
+		A10000000000000000000069 /* Mcp/McpSecrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mcp/McpSecrets.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -134,6 +138,8 @@
 				A10000000000000000000057 /* Surface/JSONValue.swift */,
 				A10000000000000000000058 /* Desk/SubAgents.swift */,
 				A10000000000000000000065 /* App/IntercomEndpoint.swift */,
+				A10000000000000000000068 /* Mcp/McpConfig.swift */,
+				A10000000000000000000069 /* Mcp/McpSecrets.swift */,
 			);
 			name = TestSupport;
 			path = Sources;
@@ -273,6 +279,8 @@
 				A10000000000000000000056 /* Surface/JSONValue.swift in Sources */,
 				A10000000000000000000059 /* Desk/SubAgents.swift in Sources */,
 				A10000000000000000000066 /* App/IntercomEndpoint.swift in Sources */,
+				A10000000000000000000070 /* Mcp/McpConfig.swift in Sources */,
+				A10000000000000000000071 /* Mcp/McpSecrets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
