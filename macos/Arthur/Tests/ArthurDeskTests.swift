@@ -1,5 +1,4 @@
 import XCTest
-@testable import Arthur
 
 final class ArthurDeskTests: XCTestCase {
   private var calendar: Calendar!
