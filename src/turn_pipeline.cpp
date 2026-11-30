@@ -97,8 +97,9 @@ bool bridges_fast_path_kind(std::string_view kind) {
          kind == "light_on" || kind == "light_off" ||
          kind == "light_toggle" || kind == "volume_up" ||
          kind == "volume_down" || kind == "weather" ||
-         kind == "alarm" || kind == "news" || kind == "markets" ||
-         kind == "briefing";
+         kind == "alarm" || kind == "scene" || kind == "climate" ||
+         kind == "lock" || kind == "unlock" || kind == "news" ||
+         kind == "markets" || kind == "briefing";
 }
 
 bool is_action_repeat(std::string_view t) {
@@ -301,6 +302,18 @@ bool is_deterministic_clause(const Config& config, const std::string& clause) {
     if (!config.home.configured()) return false;
     if (intent->kind == HomeIntentKind::Timer && intent->timer_seconds <= 0 &&
         config.home.timer_entity.empty()) {
+      return false;
+    }
+    if (intent->kind == HomeIntentKind::SceneActivate && config.home.scenes.empty()) {
+      return false;
+    }
+    if (intent->kind == HomeIntentKind::ClimateSet &&
+        config.home.climate_entity.empty()) {
+      return false;
+    }
+    if ((intent->kind == HomeIntentKind::LockLock ||
+         intent->kind == HomeIntentKind::LockUnlock) &&
+        config.home.locks.empty()) {
       return false;
     }
     return true;

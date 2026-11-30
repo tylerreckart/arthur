@@ -122,6 +122,93 @@ int main() {
   CHECK(alarm.has_value());
   if (alarm) CHECK(alarm->kind == intercom::HomeIntentKind::NextAlarm);
 
+  auto scene = intercom::parse_home_intent("activate movie scene");
+  CHECK(scene.has_value());
+  if (scene) {
+    CHECK(scene->kind == intercom::HomeIntentKind::SceneActivate);
+    CHECK(scene->target == "movie");
+  }
+
+  auto scene_the = intercom::parse_home_intent("activate the goodnight scene");
+  CHECK(scene_the.has_value());
+  if (scene_the) {
+    CHECK(scene_the->kind == intercom::HomeIntentKind::SceneActivate);
+    CHECK(scene_the->target == "goodnight");
+  }
+
+  auto scene_run = intercom::parse_home_intent("run scene movie");
+  CHECK(scene_run.has_value());
+  if (scene_run) {
+    CHECK(scene_run->kind == intercom::HomeIntentKind::SceneActivate);
+    CHECK(scene_run->target == "movie");
+  }
+
+  CHECK(!intercom::parse_home_intent("what is a scene").has_value());
+
+  auto climate = intercom::parse_home_intent("set the thermostat to 70");
+  CHECK(climate.has_value());
+  if (climate) {
+    CHECK(climate->kind == intercom::HomeIntentKind::ClimateSet);
+    CHECK(climate->temperature == 70);
+  }
+
+  auto climate_words =
+      intercom::parse_home_intent("set the thermostat to seventy two");
+  CHECK(climate_words.has_value());
+  if (climate_words) {
+    CHECK(climate_words->kind == intercom::HomeIntentKind::ClimateSet);
+    CHECK(climate_words->temperature == 72);
+  }
+
+  auto climate_temp =
+      intercom::parse_home_intent("set the temperature to 68 degrees");
+  CHECK(climate_temp.has_value());
+  if (climate_temp) {
+    CHECK(climate_temp->kind == intercom::HomeIntentKind::ClimateSet);
+    CHECK(climate_temp->temperature == 68);
+  }
+
+  auto climate_bare = intercom::parse_home_intent("set the thermostat");
+  CHECK(climate_bare.has_value());
+  if (climate_bare) {
+    CHECK(climate_bare->kind == intercom::HomeIntentKind::ClimateSet);
+    CHECK(climate_bare->temperature == 0);
+  }
+
+  auto weather_temp = intercom::parse_home_intent("what's the temperature");
+  CHECK(weather_temp.has_value());
+  if (weather_temp) CHECK(weather_temp->kind == intercom::HomeIntentKind::Weather);
+
+  auto lock = intercom::parse_home_intent("lock the front door");
+  CHECK(lock.has_value());
+  if (lock) {
+    CHECK(lock->kind == intercom::HomeIntentKind::LockLock);
+    CHECK(lock->target == "front door");
+  }
+
+  auto unlock = intercom::parse_home_intent("unlock the back door");
+  CHECK(unlock.has_value());
+  if (unlock) {
+    CHECK(unlock->kind == intercom::HomeIntentKind::LockUnlock);
+    CHECK(unlock->target == "back door");
+  }
+
+  auto lock_bare = intercom::parse_home_intent("lock front door");
+  CHECK(lock_bare.has_value());
+  if (lock_bare) {
+    CHECK(lock_bare->kind == intercom::HomeIntentKind::LockLock);
+    CHECK(lock_bare->target == "front door");
+  }
+
+  CHECK(std::string(intercom::home_intent_kind_name(
+            intercom::HomeIntentKind::SceneActivate)) == "scene");
+  CHECK(std::string(intercom::home_intent_kind_name(
+            intercom::HomeIntentKind::ClimateSet)) == "climate");
+  CHECK(std::string(intercom::home_intent_kind_name(
+            intercom::HomeIntentKind::LockLock)) == "lock");
+  CHECK(std::string(intercom::home_intent_kind_name(
+            intercom::HomeIntentKind::LockUnlock)) == "unlock");
+
   CHECK(intercom::spoken_duration(300) == "five minutes");
   CHECK(intercom::spoken_duration(60) == "one minute");
   CHECK(intercom::spoken_duration(3600) == "one hour");

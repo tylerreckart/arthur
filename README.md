@@ -70,7 +70,7 @@ Default ports, all on `listen_host` (example config uses `0.0.0.0`):
 
 `GET /health` is ready when Whisper and Kokoro are up; Arbiter may still be down. Set `whisper.use_server` / `kokoro.use_server` to `false` to force the one-shot CLI path.
 
-Optional `home` block: when `ha_base_url` and `ha_token` are set, hallway phrases for lights, volume, weather at home, timers, and the next alarm skip Arbiter. Optional `news` and `markets` blocks configure RSS feeds and the quote host; both work without API keys (see `config/intercom.example.json`).
+Optional `home` block: when `ha_base_url` and `ha_token` are set, hallway phrases for lights, scenes, climate, locks, volume, weather at home, timers, and the next alarm skip Arbiter. Optional `news` and `markets` blocks configure RSS feeds and the quote host; both work without API keys (see `config/intercom.example.json`).
 
 **Firmware.** Copy Wi-Fi and token into `firmware/nano-esp32/intercom-endpoint/secrets.h` (gitignored) or edit [`config.h`](firmware/nano-esp32/intercom-endpoint/config.h). `INTERCOM_HOST` must be the LAN address of the Intercom machine — not `127.0.0.1`. WebSocket is on `INTERCOM_WS_PORT` (8093); set it to `0` for HTTP-only. Flash the sketch in `firmware/nano-esp32/intercom-endpoint`. Contract: [`docs/device.md`](docs/device.md).
 

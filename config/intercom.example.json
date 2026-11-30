@@ -23,9 +23,18 @@
     "media_player": "",
     "volume_step": 0.08,
     "alarm_entity": "",
+    "climate_entity": "",
     "lights": {
       "kitchen": "light.kitchen",
       "default": "light.living_room"
+    },
+    "scenes": {
+      "movie": "scene.movie",
+      "goodnight": "scene.good_night"
+    },
+    "locks": {
+      "front door": "lock.front_door",
+      "back door": "lock.back_door"
     }
   },
   "news": {

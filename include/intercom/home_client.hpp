@@ -30,6 +30,8 @@ class HomeClient {
                     std::string* err) const;
   std::string get_state_json(const std::string& entity_id, std::string* err) const;
   std::string resolve_light(const std::string& room, std::string* err) const;
+  std::string resolve_scene(const std::string& name, std::string* err) const;
+  std::string resolve_lock(const std::string& name, std::string* err) const;
 
   HomeConfig cfg_;
 };

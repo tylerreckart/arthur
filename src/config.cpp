@@ -140,10 +140,26 @@ Config Config::load(const std::string& path) {
     c.home.media_player = require_string(h, "media_player", c.home.media_player);
     c.home.volume_step = require_number(h, "volume_step", c.home.volume_step);
     c.home.alarm_entity = require_string(h, "alarm_entity", c.home.alarm_entity);
+    c.home.climate_entity =
+        require_string(h, "climate_entity", c.home.climate_entity);
     if (h.contains("lights") && h["lights"].is_object()) {
       for (auto it = h["lights"].begin(); it != h["lights"].end(); ++it) {
         if (it.value().is_string()) {
           c.home.lights[to_lower(it.key())] = it.value().get<std::string>();
+        }
+      }
+    }
+    if (h.contains("scenes") && h["scenes"].is_object()) {
+      for (auto it = h["scenes"].begin(); it != h["scenes"].end(); ++it) {
+        if (it.value().is_string()) {
+          c.home.scenes[to_lower(it.key())] = it.value().get<std::string>();
+        }
+      }
+    }
+    if (h.contains("locks") && h["locks"].is_object()) {
+      for (auto it = h["locks"].begin(); it != h["locks"].end(); ++it) {
+        if (it.value().is_string()) {
+          c.home.locks[to_lower(it.key())] = it.value().get<std::string>();
         }
       }
     }
