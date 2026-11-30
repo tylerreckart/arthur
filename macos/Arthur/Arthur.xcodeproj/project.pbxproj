@@ -25,8 +25,8 @@
 		A10000000000000000000059 /* Desk/SubAgents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000058 /* Desk/SubAgents.swift */; };
 		A10000000000000000000066 /* App/IntercomEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000065 /* App/IntercomEndpoint.swift */; };
 		A10000000000000000000073 /* Desk/DeskMeasure.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000067 /* Desk/DeskMeasure.swift */; };
-		A10000000000000000000070 /* Mcp/McpConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000068 /* Mcp/McpConfig.swift */; };
-		A10000000000000000000071 /* Mcp/McpSecrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000069 /* Mcp/McpSecrets.swift */; };
+		A10000000000000000000074 /* Mcp/McpConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000068 /* Mcp/McpConfig.swift */; };
+		A10000000000000000000075 /* Mcp/McpSecrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000069 /* Mcp/McpSecrets.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -283,8 +283,8 @@
 				A10000000000000000000059 /* Desk/SubAgents.swift in Sources */,
 				A10000000000000000000066 /* App/IntercomEndpoint.swift in Sources */,
 				A10000000000000000000073 /* Desk/DeskMeasure.swift in Sources */,
-				A10000000000000000000070 /* Mcp/McpConfig.swift in Sources */,
-				A10000000000000000000071 /* Mcp/McpSecrets.swift in Sources */,
+				A10000000000000000000074 /* Mcp/McpConfig.swift in Sources */,
+				A10000000000000000000075 /* Mcp/McpSecrets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
