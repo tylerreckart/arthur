@@ -49,6 +49,8 @@ final class AppModel {
   var historyQuery = ""
   var historyFocus: UUID?
   var memoryOpen = false
+  var routinesOpen = false
+  var skillsOpen = false
   var subAgentsOpen = false
   var subAgents: [SubAgent] = []
   var subAgentModels: [String] = []
@@ -210,6 +212,19 @@ final class AppModel {
       MacDesk.configure(toolsOn: macTools)
     }
   }
+  /// How freely Arthur may start things. Sent on presence and in local context.
+  var initiative: InitiativePreference = .normal {
+    didSet {
+      guard oldValue != initiative else { return }
+      guard !previewCanvas else { return }
+      ConfigStore.saveInitiative(initiative)
+      publishFocus()
+    }
+  }
+  var skills: [SkillPlaybook] = []
+  var skillsStatus = ""
+  /// Skill playbook staged for the next turn’s LOCAL CONTEXT.
+  var stagedSkill: SkillPlaybook?
   var stagedFiles: [StagedFile] = []
   var screenStaged = false
   var deskCue: String {
@@ -307,6 +322,8 @@ final class AppModel {
     seesFront = ConfigStore.loadSeesFront()
     screenLook = ConfigStore.loadScreenLook()
     macTools = ConfigStore.loadMacTools()
+    initiative = ConfigStore.loadInitiative()
+    skills = SkillsStore.load()
     wakeWord = ConfigStore.loadWakeWord()
     presenceReady = true
     microphoneID = ConfigStore.loadMicrophoneID()

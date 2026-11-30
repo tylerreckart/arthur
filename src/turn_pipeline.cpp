@@ -1230,6 +1230,25 @@ StandingView fresh_standing(const SessionStore& sessions, const std::string& pre
   return newest;
 }
 
+// Prefer standing.next. When only agenda is present, take its first line.
+std::string standing_brief_line(const StandingView& standing) {
+  if (!standing.next.empty()) return standing.next;
+  std::string_view agenda = standing.agenda;
+  while (!agenda.empty() && (agenda.front() == ' ' || agenda.front() == '\n')) {
+    agenda.remove_prefix(1);
+  }
+  if (agenda.empty()) return {};
+  const auto end = agenda.find('\n');
+  std::string line(agenda.substr(0, end == std::string_view::npos ? agenda.size() : end));
+  while (!line.empty() && (line.back() == ' ' || line.back() == '\n')) line.pop_back();
+  if (line.size() > 160) {
+    line.resize(160);
+    while (!line.empty() && line.back() == ' ') line.pop_back();
+    line += "…";
+  }
+  return line;
+}
+
 }  // namespace
 
 std::string TurnPipeline::compose_spoken_briefing() {
@@ -1275,9 +1294,10 @@ std::string TurnPipeline::compose_spoken_briefing() {
   }
   if (sessions_) {
     const auto standing = fresh_standing(*sessions_, "", now_unix());
-    if (!standing.next.empty()) {
-      if (joined.empty()) return standing.next;
-      return standing.next + " " + joined;
+    const std::string prefix = standing_brief_line(standing);
+    if (!prefix.empty()) {
+      if (joined.empty()) return prefix;
+      return prefix + " " + joined;
     }
   }
   return joined;
@@ -1883,7 +1903,8 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
 
     if (sessions_) {
       const auto standing = fresh_standing(*sessions_, device_id, now_unix());
-      if (!standing.next.empty() && !speak_piece(standing.next, nullptr)) {
+      const std::string prefix = standing_brief_line(standing);
+      if (!prefix.empty() && !speak_piece(prefix, nullptr)) {
         result.error = err.empty() ? "tts failed" : err;
         return finish(result);
       }
