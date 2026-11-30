@@ -97,8 +97,9 @@ bool bridges_fast_path_kind(std::string_view kind) {
          kind == "light_on" || kind == "light_off" ||
          kind == "light_toggle" || kind == "volume_up" ||
          kind == "volume_down" || kind == "weather" ||
-         kind == "alarm" || kind == "news" || kind == "markets" ||
-         kind == "briefing";
+         kind == "alarm" || kind == "scene" || kind == "climate" ||
+         kind == "lock" || kind == "unlock" || kind == "news" ||
+         kind == "markets" || kind == "briefing";
 }
 
 bool is_action_repeat(std::string_view t) {
@@ -301,6 +302,18 @@ bool is_deterministic_clause(const Config& config, const std::string& clause) {
     if (!config.home.configured()) return false;
     if (intent->kind == HomeIntentKind::Timer && intent->timer_seconds <= 0 &&
         config.home.timer_entity.empty()) {
+      return false;
+    }
+    if (intent->kind == HomeIntentKind::SceneActivate && config.home.scenes.empty()) {
+      return false;
+    }
+    if (intent->kind == HomeIntentKind::ClimateSet &&
+        config.home.climate_entity.empty()) {
+      return false;
+    }
+    if ((intent->kind == HomeIntentKind::LockLock ||
+         intent->kind == HomeIntentKind::LockUnlock) &&
+        config.home.locks.empty()) {
       return false;
     }
     return true;
@@ -1217,6 +1230,25 @@ StandingView fresh_standing(const SessionStore& sessions, const std::string& pre
   return newest;
 }
 
+// Prefer standing.next. When only agenda is present, take its first line.
+std::string standing_brief_line(const StandingView& standing) {
+  if (!standing.next.empty()) return standing.next;
+  std::string_view agenda = standing.agenda;
+  while (!agenda.empty() && (agenda.front() == ' ' || agenda.front() == '\n')) {
+    agenda.remove_prefix(1);
+  }
+  if (agenda.empty()) return {};
+  const auto end = agenda.find('\n');
+  std::string line(agenda.substr(0, end == std::string_view::npos ? agenda.size() : end));
+  while (!line.empty() && (line.back() == ' ' || line.back() == '\n')) line.pop_back();
+  if (line.size() > 160) {
+    line.resize(160);
+    while (!line.empty() && line.back() == ' ') line.pop_back();
+    line += "…";
+  }
+  return line;
+}
+
 }  // namespace
 
 std::string TurnPipeline::compose_spoken_briefing() {
@@ -1262,9 +1294,10 @@ std::string TurnPipeline::compose_spoken_briefing() {
   }
   if (sessions_) {
     const auto standing = fresh_standing(*sessions_, "", now_unix());
-    if (!standing.next.empty()) {
-      if (joined.empty()) return standing.next;
-      return standing.next + " " + joined;
+    const std::string prefix = standing_brief_line(standing);
+    if (!prefix.empty()) {
+      if (joined.empty()) return prefix;
+      return prefix + " " + joined;
     }
   }
   return joined;
@@ -1309,6 +1342,12 @@ std::shared_ptr<TurnHandle> TurnPipeline::find_turn(const std::string& turn_id) 
 
 std::optional<DeviceSession> TurnPipeline::session_for(const std::string& device_id) const {
   return sessions_->get(device_id);
+}
+
+std::vector<SessionStore::LatencyBucket> TurnPipeline::latency_summary(
+    const std::string& device_id, const std::string& path) const {
+  if (!sessions_) return {};
+  return sessions_->latency_summary(device_id, path);
 }
 
 void TurnPipeline::prepare_turn(const std::string& turn_id) {
@@ -1590,6 +1629,11 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
               << " ctx_ms=" << ctx_ms;
     if (!r.error.empty()) std::cerr << " error=" << r.error;
     std::cerr << std::endl;
+    if (sessions_) {
+      sessions_->record_latency(device_id, result.turn_id, path_name,
+                                ttfa_kind[0] ? ttfa_kind : "", ttfa_ms, stt_ms,
+                                arbiter_ttft_ms.load());
+    }
     return r;
   };
 
@@ -1870,7 +1914,8 @@ TurnResult TurnPipeline::run_text_utterance(const std::string& device_id,
 
     if (sessions_) {
       const auto standing = fresh_standing(*sessions_, device_id, now_unix());
-      if (!standing.next.empty() && !speak_piece(standing.next, nullptr)) {
+      const std::string prefix = standing_brief_line(standing);
+      if (!prefix.empty() && !speak_piece(prefix, nullptr)) {
         result.error = err.empty() ? "tts failed" : err;
         return finish(result);
       }

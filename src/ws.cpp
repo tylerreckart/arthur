@@ -3,6 +3,7 @@
 #include "intercom/device_hub.hpp"
 #include "intercom/local_context.hpp"
 #include "intercom/speak_queue.hpp"
+#include "intercom/surface.hpp"
 #include "intercom/util.hpp"
 
 #include <nlohmann/json.hpp>
@@ -814,7 +815,18 @@ void WsServer::handle_client(int fd) {
       if (type == "home_event") {
         const nlohmann::json& body = j.contains("event") ? j["event"] : j;
         if (auto alert = home_alert_from_json(body)) {
-          if (hub) hub->speak(device_id, alert->text, alert->kind, 0);
+          if (hub) {
+            if (alert->silent) {
+              Surface surface;
+              surface.kind = SurfaceKind::Generic;
+              surface.title = alert->title.empty() ? "Event" : alert->title;
+              surface.summary = alert->text;
+              hub->send_json(device_id,
+                             surface_ws_event("", surface_to_json(surface)));
+            } else if (!alert->text.empty()) {
+              hub->speak(device_id, alert->text, alert->kind, 0);
+            }
+          }
         }
         continue;
       }

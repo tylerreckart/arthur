@@ -12,6 +12,12 @@ struct LocalToolHost {
   var finderText: (String) -> String = { _ in
     "unavailable. Finder search is off. If they ask, say you cannot look. Do not invent files."
   }
+  var contactsText: (String) -> String = { _ in
+    "unavailable. Contacts search is off. If they ask, say you cannot look. Do not invent contacts."
+  }
+  var notesText: (String) -> String = { _ in
+    "unavailable. Notes search is off. If they ask, say you cannot look. Do not invent notes."
+  }
   /// action is "search" or "read". The second value is the query, title, or id.
   var conversationsText: (String, String) -> String = { _, _ in
     ConversationRecall.unavailable
@@ -65,6 +71,18 @@ struct LocalToolHost {
       let query = (arguments["query"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
       return [
         "content": [["type": "text", "text": finderText(query)]],
+        "isError": false,
+      ]
+    case "contacts.search":
+      let query = (arguments["query"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+      return [
+        "content": [["type": "text", "text": contactsText(query)]],
+        "isError": false,
+      ]
+    case "notes.search":
+      let query = (arguments["query"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+      return [
+        "content": [["type": "text", "text": notesText(query)]],
         "isError": false,
       ]
     case "conversations.search":
@@ -182,6 +200,28 @@ struct LocalToolHost {
         "type": "object",
         "properties": [
           "query": ["type": "string", "description": "Words from the file name."],
+        ],
+        "required": ["query"],
+      ],
+    ],
+    [
+      "name": "contacts.search",
+      "description": "Search Contacts on this Mac by name. Returns names with an email or phone when available. Read-only. Returns unavailable when the user has not allowed it. Do not invent contacts.",
+      "inputSchema": [
+        "type": "object",
+        "properties": [
+          "query": ["type": "string", "description": "Words from the person's name."],
+        ],
+        "required": ["query"],
+      ],
+    ],
+    [
+      "name": "notes.search",
+      "description": "Search Apple Notes titles on this Mac. Returns matching titles only, not note bodies. Read-only. Returns unavailable when Notes access is off. Do not invent notes.",
+      "inputSchema": [
+        "type": "object",
+        "properties": [
+          "query": ["type": "string", "description": "Words from the note title."],
         ],
         "required": ["query"],
       ],

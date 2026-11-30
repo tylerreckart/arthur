@@ -154,6 +154,8 @@ extension AppModel {
         },
         remindersText: { MacDesk.remindersText() },
         finderText: { query in MacDesk.finderText(query: query) },
+        contactsText: { query in MacDesk.contactsText(query: query) },
+        notesText: { query in MacDesk.notesText(query: query) },
         conversationsText: { [weak self] action, query in
           self?.recallConversations(action: action, query: query) ?? ConversationRecall.unavailable
         },

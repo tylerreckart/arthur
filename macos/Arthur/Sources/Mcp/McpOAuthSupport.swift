@@ -69,17 +69,24 @@ enum McpOAuthStore {
     var resource: String
   }
 
+  /// Prefer Keychain on macOS when a blob is present; otherwise the file store.
   static func load(resource: URL, from url: URL) -> Token? {
+    let key = resource.absoluteString
+    #if os(macOS)
+    if let json = McpKeychain.oauthTokenJSON(resource: key),
+       let data = json.data(using: .utf8),
+       let token = try? JSONDecoder().decode(Token.self, from: data) {
+      return token
+    }
+    #endif
     guard let data = try? Data(contentsOf: url),
           let body = try? JSONDecoder().decode(FileBody.self, from: data)
     else { return nil }
-    return body.tokens[resource.absoluteString]
+    return body.tokens[key]
   }
 
   static func save(_ token: McpToken, for resource: URL, to url: URL) {
-    var body = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(FileBody.self, from: $0) }
-      ?? FileBody(tokens: [:])
-    body.tokens[resource.absoluteString] = Token(
+    let stored = Token(
       accessToken: token.accessToken,
       tokenType: token.tokenType,
       refreshToken: token.refreshToken,
@@ -89,6 +96,15 @@ enum McpOAuthStore {
       tokenEndpoint: token.tokenEndpoint,
       resource: token.resource
     )
+    #if os(macOS)
+    if let data = try? JSONEncoder().encode(stored),
+       let json = String(data: data, encoding: .utf8) {
+      McpKeychain.setOAuthTokenJSON(json, resource: resource.absoluteString)
+    }
+    #endif
+    var body = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(FileBody.self, from: $0) }
+      ?? FileBody(tokens: [:])
+    body.tokens[resource.absoluteString] = stored
     guard let data = try? JSONEncoder().encode(body) else { return }
     let directory = url.deletingLastPathComponent()
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

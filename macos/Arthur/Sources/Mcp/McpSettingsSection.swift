@@ -3,6 +3,30 @@ import SwiftUI
 enum McpEditorRoute: Hashable {
   case add
   case edit(String)
+  /// Prefills the editor with a curated template the user can finish (token, path).
+  case preset(McpConnectPreset)
+}
+
+enum McpConnectPreset: String, Hashable, CaseIterable {
+  case github
+  case filesystem
+  case fetch
+
+  var buttonTitle: String {
+    switch self {
+    case .github: return "Connect GitHub"
+    case .filesystem: return "Connect Filesystem"
+    case .fetch: return "Connect Fetch"
+    }
+  }
+
+  var server: McpServer {
+    switch self {
+    case .github: return .github()
+    case .filesystem: return .filesystem()
+    case .fetch: return .fetch()
+    }
+  }
 }
 
 struct McpSettingsSection: View {
@@ -29,6 +53,16 @@ struct McpSettingsSection: View {
         model.upsertMcp(McpServer.playwright())
       }
       .disabled(model.mcpServers.contains { $0.name == "playwright" })
+      ForEach(McpConnectPreset.allCases, id: \.self) { preset in
+        if model.mcpServers.contains(where: { $0.name == preset.server.name }) {
+          Button(preset.buttonTitle) {}
+            .disabled(true)
+        } else {
+          NavigationLink(value: McpEditorRoute.preset(preset)) {
+            Text(preset.buttonTitle)
+          }
+        }
+      }
     } header: {
       Text("MCP servers")
     } footer: {
@@ -55,10 +89,12 @@ struct McpSettingsSection: View {
   }
 
   private var footerCopy: String {
+    let presets =
+      "GitHub needs a personal access token in the environment. Filesystem defaults to your home folder. Fetch needs no credentials."
     if model.arbiterReachable {
-      return "Connect talks to the server from this Mac. Saving registers it with Arbiter for the next voice turn."
+      return "Connect talks to the server from this Mac. Saving registers it with Arbiter for the next voice turn. \(presets)"
     }
-    return "Saved on this Mac. Intercom cannot reach Arbiter right now, so a voice turn will not see these servers until Arbiter is back."
+    return "Saved on this Mac. Intercom cannot reach Arbiter right now, so a voice turn will not see these servers until Arbiter is back. \(presets)"
   }
 }
 

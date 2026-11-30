@@ -122,6 +122,46 @@ struct McpServer: Identifiable, Equatable {
     )
   }
 
+  /// Official filesystem MCP. Defaults to the user's home folder.
+  static func filesystem(root: String? = nil) -> McpServer {
+    let path = (root ?? NSHomeDirectory()).trimmingCharacters(in: .whitespacesAndNewlines)
+    return McpServer(
+      name: "filesystem",
+      enabled: true,
+      command: "npx",
+      args: ["-y", "@modelcontextprotocol/server-filesystem", path.isEmpty ? NSHomeDirectory() : path],
+      env: [:],
+      initTimeoutMs: 90_000,
+      callTimeoutMs: nil
+    )
+  }
+
+  /// Official fetch MCP. No credentials required.
+  static func fetch() -> McpServer {
+    McpServer(
+      name: "fetch",
+      enabled: true,
+      command: "npx",
+      args: ["-y", "@modelcontextprotocol/server-fetch"],
+      env: [:],
+      initTimeoutMs: 90_000,
+      callTimeoutMs: nil
+    )
+  }
+
+  /// Official GitHub MCP. Needs `GITHUB_PERSONAL_ACCESS_TOKEN` before it works.
+  static func github() -> McpServer {
+    McpServer(
+      name: "github",
+      enabled: true,
+      command: "npx",
+      args: ["-y", "@modelcontextprotocol/server-github"],
+      env: ["GITHUB_PERSONAL_ACCESS_TOKEN": ""],
+      initTimeoutMs: 90_000,
+      callTimeoutMs: nil
+    )
+  }
+
   static func canonicalName(_ raw: String) -> String {
     raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
   }
@@ -162,6 +202,11 @@ enum McpRegistryStore {
     out.append(contentsOf: parseGroup(obj["servers"], enabled: true))
     out.append(contentsOf: parseGroup(obj["disabled"], enabled: false))
     out.sort { $0.name < $1.name }
+    #if os(macOS)
+    out = McpBearerSecrets.overlay(out) { name in
+      McpKeychain.bearer(server: name)
+    }
+    #endif
     return out
   }
 
@@ -188,6 +233,13 @@ enum McpRegistryStore {
     for server in servers.sorted(by: { $0.name < $1.name }) {
       let name = McpServer.canonicalName(server.name)
       guard !name.isEmpty, !server.command.isEmpty else { continue }
+      #if os(macOS)
+      if let bearer = McpBearerSecrets.authorization(from: server) {
+        McpKeychain.setBearer(bearer, server: name)
+      } else if server.isHosted {
+        McpKeychain.deleteBearer(server: name)
+      }
+      #endif
       let entry = encode(server)
       if server.enabled {
         enabled[name] = entry

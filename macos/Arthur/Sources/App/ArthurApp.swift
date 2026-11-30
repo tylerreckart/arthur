@@ -42,6 +42,8 @@ struct ArthurApp: App {
         Divider()
         Button("Settings…") { model.settingsOpen = true }
           .keyboardShortcut(",", modifiers: [.command])
+        Button("Routines…") { model.routinesOpen = true }
+        Button("Skills…") { model.skillsOpen = true }
         Button("Sub Agents…") { model.subAgentsOpen = true }
         Button("Ask Arthur") { model.focusComposer() }
           .keyboardShortcut("l", modifiers: [.command])

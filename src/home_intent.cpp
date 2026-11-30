@@ -77,6 +77,8 @@ int word_number(std::string_view w) {
   if (w == "forty") return 40;
   if (w == "fifty") return 50;
   if (w == "sixty") return 60;
+  if (w == "seventy") return 70;
+  if (w == "eighty") return 80;
   if (w == "ninety") return 90;
   try {
     std::size_t idx = 0;
@@ -220,6 +222,25 @@ bool looks_like_light(std::string_view t) {
   return has_any(t, {"light", "lights", "lamp", "lamps"});
 }
 
+bool looks_like_scene(std::string_view t) {
+  if (!has_word(t, "scene")) return false;
+  return has_any(t, {"activate", "run", "start", "trigger", "enable", "turn",
+                     "put", "set"});
+}
+
+bool looks_like_climate(std::string_view t) {
+  if (has_any(t, {"thermostat", "climate"})) return true;
+  if (has_word(t, "temperature") &&
+      has_any(t, {"set", "adjust", "change", "make"})) {
+    return true;
+  }
+  return false;
+}
+
+bool looks_like_lock(std::string_view t) {
+  return has_any(t, {"lock", "unlock"});
+}
+
 std::string extract_room(std::string_view t) {
   static const char* rooms[] = {"living room", "dining room", "bed room",
                                 "kitchen",     "lounge",      "bedroom",
@@ -230,6 +251,104 @@ std::string extract_room(std::string_view t) {
     if (has_word(t, r) || t.find(r) != std::string_view::npos) return r;
   }
   return {};
+}
+
+std::string strip_leading_articles(std::string s) {
+  s = trim(s);
+  if (s.rfind("the ", 0) == 0) return trim(s.substr(4));
+  if (s.rfind("a ", 0) == 0) return trim(s.substr(2));
+  if (s.rfind("an ", 0) == 0) return trim(s.substr(3));
+  return s;
+}
+
+std::string extract_scene_name(std::string_view t) {
+  const auto tok = tokens(t);
+  std::size_t scene_i = tok.size();
+  for (std::size_t i = 0; i < tok.size(); ++i) {
+    if (tok[i] == "scene") {
+      scene_i = i;
+      break;
+    }
+  }
+  if (scene_i == tok.size()) return {};
+
+  static const char* cues[] = {"activate", "run", "start", "trigger", "enable",
+                               "turn",     "put", "set"};
+  std::size_t cue_i = tok.size();
+  for (std::size_t i = 0; i < scene_i; ++i) {
+    for (const char* c : cues) {
+      if (tok[i] == c) {
+        cue_i = i;
+        break;
+      }
+    }
+    if (cue_i != tok.size()) break;
+  }
+
+  std::string name;
+  if (cue_i != tok.size() && cue_i + 1 < scene_i) {
+    for (std::size_t i = cue_i + 1; i < scene_i; ++i) {
+      if (tok[i] == "on" || tok[i] == "off" || tok[i] == "the" ||
+          tok[i] == "a" || tok[i] == "an" || tok[i] == "to") {
+        continue;
+      }
+      if (!name.empty()) name.push_back(' ');
+      name += tok[i];
+    }
+  } else if (scene_i + 1 < tok.size()) {
+    for (std::size_t i = scene_i + 1; i < tok.size(); ++i) {
+      if (tok[i] == "on" || tok[i] == "off" || tok[i] == "the" ||
+          tok[i] == "a" || tok[i] == "an" || tok[i] == "please") {
+        continue;
+      }
+      if (!name.empty()) name.push_back(' ');
+      name += tok[i];
+    }
+  }
+  return strip_leading_articles(std::move(name));
+}
+
+std::string extract_lock_name(std::string_view t) {
+  const auto tok = tokens(t);
+  std::size_t start = tok.size();
+  for (std::size_t i = 0; i < tok.size(); ++i) {
+    if (tok[i] == "lock" || tok[i] == "unlock") {
+      start = i + 1;
+      break;
+    }
+  }
+  if (start >= tok.size()) return {};
+  std::string name;
+  for (std::size_t i = start; i < tok.size(); ++i) {
+    if (tok[i] == "the" || tok[i] == "a" || tok[i] == "an" ||
+        tok[i] == "please" || tok[i] == "now") {
+      continue;
+    }
+    if (!name.empty()) name.push_back(' ');
+    name += tok[i];
+  }
+  return strip_leading_articles(std::move(name));
+}
+
+int parse_temperature_impl(std::string_view t) {
+  const auto tok = tokens(t);
+  int best = 0;
+  for (std::size_t i = 0; i < tok.size(); ++i) {
+    if (tok[i] == "to" || tok[i] == "at" || tok[i] == "degrees" ||
+        tok[i] == "degree") {
+      continue;
+    }
+    int n = word_number(tok[i]);
+    if (n == 0) continue;
+    if (i + 1 < tok.size()) {
+      const int n2 = word_number(tok[i + 1]);
+      if (n2 > 0 && n2 < 10 && n >= 20 && n % 10 == 0) {
+        n += n2;
+      }
+    }
+    if (n >= 40 && n <= 100) best = std::max(best, n);
+  }
+  return best;
 }
 
 bool wants_on(std::string_view t) {
@@ -284,6 +403,14 @@ const char* home_intent_kind_name(HomeIntentKind kind) {
       return "weather";
     case HomeIntentKind::NextAlarm:
       return "alarm";
+    case HomeIntentKind::SceneActivate:
+      return "scene";
+    case HomeIntentKind::ClimateSet:
+      return "climate";
+    case HomeIntentKind::LockLock:
+      return "lock";
+    case HomeIntentKind::LockUnlock:
+      return "unlock";
   }
   return "home";
 }
@@ -303,6 +430,32 @@ std::optional<HomeIntent> parse_home_intent(std::string_view transcript) {
   if (looks_like_alarm(t) && !looks_like_timer(t)) {
     HomeIntent in;
     in.kind = HomeIntentKind::NextAlarm;
+    return in;
+  }
+
+  if (looks_like_scene(t) && !looks_like_light(t)) {
+    HomeIntent in;
+    in.kind = HomeIntentKind::SceneActivate;
+    in.target = extract_scene_name(t);
+    if (in.target.empty()) return std::nullopt;
+    return in;
+  }
+
+  if (looks_like_climate(t)) {
+    HomeIntent in;
+    in.kind = HomeIntentKind::ClimateSet;
+    in.temperature = parse_temperature_impl(t);
+    return in;
+  }
+
+  if (looks_like_lock(t) && !looks_like_light(t) && !looks_like_volume(t)) {
+    HomeIntent in;
+    in.target = extract_lock_name(t);
+    if (has_word(t, "unlock")) {
+      in.kind = HomeIntentKind::LockUnlock;
+    } else {
+      in.kind = HomeIntentKind::LockLock;
+    }
     return in;
   }
 

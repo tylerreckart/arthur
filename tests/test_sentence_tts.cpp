@@ -1636,6 +1636,19 @@ int main() {
     CHECK(arbiter_day->last_message.find("day: Friday: Design review") !=
           std::string::npos);
 
+    const auto db_agenda =
+        std::filesystem::temp_directory_path() / "intercom_standing_agenda.db";
+    std::filesystem::remove(db_agenda);
+    auto sessions_agenda = std::make_shared<intercom::SessionStore>(db_agenda.string());
+    CHECK(sessions_agenda->open(&err));
+    intercom::TurnPipeline pipe_agenda(cfg_day, stt_trail, tts_day, arbiter_day,
+                                       sessions_agenda, nullptr);
+    CHECK(pipe_agenda.remember_standing(
+        "dev-agenda", "", "Week:\nMonday: nothing", fresh_at));
+    const auto agenda_brief = pipe_agenda.compose_spoken_briefing();
+    CHECK(agenda_brief.find("Week:") == 0);
+    std::filesystem::remove(db_agenda);
+
     const auto db_stale =
         std::filesystem::temp_directory_path() / "intercom_standing_stale.db";
     std::filesystem::remove(db_stale);

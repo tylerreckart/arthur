@@ -48,6 +48,38 @@ enum DeskPresence {
     return lines.joined(separator: "\n")
   }
 
+  static func contacts(_ items: [ContactLine]) -> String {
+    if items.isEmpty { return "No matching contacts." }
+    var lines: [String] = []
+    let shown = items.prefix(12)
+    for item in shown {
+      let name = clip(item.name.isEmpty ? "Contact" : item.name, 80)
+      var detail = ""
+      if !item.email.isEmpty { detail = clip(item.email, 80) }
+      else if !item.phone.isEmpty { detail = clip(item.phone, 40) }
+      else if !item.organization.isEmpty { detail = clip(item.organization, 60) }
+      if detail.isEmpty {
+        lines.append("- \(name)")
+      } else {
+        lines.append("- \(name) · \(detail)")
+      }
+    }
+    if items.count > shown.count {
+      lines.append("- \(items.count - shown.count) more.")
+    }
+    return lines.joined(separator: "\n")
+  }
+
+  static func notes(_ titles: [String]) -> String {
+    let shown = titles.prefix(12).map { clip($0, 120) }.filter { !$0.isEmpty }
+    if shown.isEmpty { return "No matching notes." }
+    var lines = shown.map { "- \($0)" }
+    if titles.count > shown.count {
+      lines.append("- \(titles.count - shown.count) more.")
+    }
+    return lines.joined(separator: "\n")
+  }
+
   private static func clip(_ text: String, _ limit: Int) -> String {
     let flat = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
     guard flat.count > limit else { return flat }
@@ -59,6 +91,13 @@ struct ReminderLine: Equatable {
   var list: String
   var title: String
   var due: String
+}
+
+struct ContactLine: Equatable {
+  var name: String
+  var organization: String
+  var email: String
+  var phone: String
 }
 
 enum DeskFiles {

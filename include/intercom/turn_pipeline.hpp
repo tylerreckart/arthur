@@ -91,6 +91,8 @@ class TurnPipeline {
   bool cancel_turn(const std::string& turn_id, std::string* err);
 
   std::optional<DeviceSession> session_for(const std::string& device_id) const;
+  std::vector<SessionStore::LatencyBucket> latency_summary(
+      const std::string& device_id, const std::string& path = {}) const;
 
   // Fresh Arbiter conversation for this device. Follow-up memory (the last
   // card, pending intent, last utterance) is cleared so the next turn is empty.

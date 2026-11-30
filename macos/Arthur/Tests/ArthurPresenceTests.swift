@@ -30,6 +30,25 @@ final class ArthurPresenceTests: XCTestCase {
     XCTAssertTrue(text.contains("Bins"))
   }
 
+  func testContactsPreferEmailThenPhone() {
+    let text = DeskPresence.contacts([
+      ContactLine(name: "Ada Lovelace", organization: "Analytical", email: "ada@example.com", phone: "555"),
+      ContactLine(name: "Grace", organization: "", email: "", phone: "555-0100"),
+      ContactLine(name: "Anon", organization: "Lab", email: "", phone: ""),
+    ])
+    XCTAssertTrue(text.contains("Ada Lovelace · ada@example.com"))
+    XCTAssertTrue(text.contains("Grace · 555-0100"))
+    XCTAssertTrue(text.contains("Anon · Lab"))
+    XCTAssertEqual(DeskPresence.contacts([]), "No matching contacts.")
+  }
+
+  func testNotesListTitles() {
+    let text = DeskPresence.notes(["Shopping", "Trip plan"])
+    XCTAssertTrue(text.contains("- Shopping"))
+    XCTAssertTrue(text.contains("- Trip plan"))
+    XCTAssertEqual(DeskPresence.notes([]), "No matching notes.")
+  }
+
   func testDroppedTextKeepsTheNameAndBody() {
     XCTAssertEqual(DeskFiles.kind(filename: "notes.md"), .text)
     XCTAssertEqual(DeskFiles.kind(filename: "shot.PNG"), .image)
@@ -87,6 +106,14 @@ final class ArthurPresenceTests: XCTestCase {
         XCTAssertEqual(query, "arthur")
         return "- /Users/ada/arthur"
       },
+      contactsText: { query in
+        XCTAssertEqual(query, "Ada")
+        return "- Ada Lovelace · ada@example.com"
+      },
+      notesText: { query in
+        XCTAssertEqual(query, "trip")
+        return "- Trip plan"
+      },
       calendarText: { _ in "unused" }
     )
     let listed = host.respond(to: ["jsonrpc": "2.0", "id": 1, "method": "tools/list"])
@@ -94,10 +121,13 @@ final class ArthurPresenceTests: XCTestCase {
     let names = tools?.compactMap { $0["name"] as? String } ?? []
     XCTAssertTrue(names.contains("reminders.list"))
     XCTAssertTrue(names.contains("finder.search"))
+    XCTAssertTrue(names.contains("contacts.search"))
+    XCTAssertTrue(names.contains("notes.search"))
     XCTAssertTrue(names.contains("conversations.search"))
     XCTAssertTrue(names.contains("conversations.read"))
     XCTAssertTrue(names.contains("finder.reveal"))
     XCTAssertTrue(names.contains("mail.draft"))
+    XCTAssertFalse(names.contains("mail.send"))
     XCTAssertTrue(names.contains("open.url"))
     XCTAssertTrue(names.contains("open.app"))
 
@@ -115,6 +145,20 @@ final class ArthurPresenceTests: XCTestCase {
     let foundText = ((found?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
     XCTAssertEqual(foundText, "- /Users/ada/arthur")
 
+    let contacts = host.respond(to: [
+      "jsonrpc": "2.0", "id": 6, "method": "tools/call",
+      "params": ["name": "contacts.search", "arguments": ["query": "Ada"]],
+    ])
+    let contactsText = ((contacts?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
+    XCTAssertEqual(contactsText, "- Ada Lovelace · ada@example.com")
+
+    let notes = host.respond(to: [
+      "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+      "params": ["name": "notes.search", "arguments": ["query": "trip"]],
+    ])
+    let notesText = ((notes?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
+    XCTAssertEqual(notesText, "- Trip plan")
+
     let draft = host.respond(to: [
       "jsonrpc": "2.0", "id": 4, "method": "tools/call",
       "params": ["name": "mail.draft", "arguments": ["subject": "Lunch"]],
@@ -129,6 +173,27 @@ final class ArthurPresenceTests: XCTestCase {
     ])
     let recalledText = ((recalled?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
     XCTAssertEqual(recalledText, ConversationRecall.unavailable)
+  }
+
+  func testMcpConnectPresetsUseStdioTemplates() {
+    let github = McpServer.github()
+    XCTAssertEqual(github.name, "github")
+    XCTAssertEqual(github.command, "npx")
+    XCTAssertTrue(github.args.contains("@modelcontextprotocol/server-github"))
+    XCTAssertEqual(github.env["GITHUB_PERSONAL_ACCESS_TOKEN"], "")
+
+    let filesystem = McpServer.filesystem(root: "/Users/ada")
+    XCTAssertEqual(filesystem.name, "filesystem")
+    XCTAssertTrue(filesystem.args.contains("@modelcontextprotocol/server-filesystem"))
+    XCTAssertTrue(filesystem.args.contains("/Users/ada"))
+
+    let fetch = McpServer.fetch()
+    XCTAssertEqual(fetch.name, "fetch")
+    XCTAssertTrue(fetch.args.contains("@modelcontextprotocol/server-fetch"))
+
+    XCTAssertEqual(McpConnectPreset.github.server.name, "github")
+    XCTAssertEqual(McpConnectPreset.filesystem.buttonTitle, "Connect Filesystem")
+    XCTAssertEqual(McpConnectPreset.fetch.buttonTitle, "Connect Fetch")
   }
 
   func testConversationToolPrefersTheId() {
@@ -160,5 +225,21 @@ final class ArthurPresenceTests: XCTestCase {
     let text = ((listed?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
     XCTAssertTrue(text?.contains("unavailable") == true)
     XCTAssertTrue(text?.contains("Do not invent") == true)
+
+    let contacts = host.respond(to: [
+      "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+      "params": ["name": "contacts.search", "arguments": ["query": "Ada"]],
+    ])
+    let contactsText = ((contacts?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
+    XCTAssertTrue(contactsText?.contains("unavailable") == true)
+    XCTAssertTrue(contactsText?.contains("Do not invent contacts") == true)
+
+    let notes = host.respond(to: [
+      "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+      "params": ["name": "notes.search", "arguments": ["query": "trip"]],
+    ])
+    let notesText = ((notes?["result"] as? [String: Any])?["content"] as? [[String: Any]])?.first?["text"] as? String
+    XCTAssertTrue(notesText?.contains("unavailable") == true)
+    XCTAssertTrue(notesText?.contains("Do not invent notes") == true)
   }
 }

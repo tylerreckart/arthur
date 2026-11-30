@@ -1,9 +1,10 @@
 #if os(macOS)
 import AppKit
+import Contacts
 import EventKit
 import Foundation
 
-/// Reminders, Finder, Mail drafts, and opening an app or page.
+/// Reminders, Finder, Contacts, Notes, Mail drafts, and opening an app or page.
 /// Reads run only when the user has opted in. Writes stage a card.
 enum MacDesk {
   struct WriteCard: Equatable {
@@ -17,6 +18,7 @@ enum MacDesk {
   static var onProposal: ((WriteCard) -> Void)?
 
   private static let store = EKEventStore()
+  private static let contactsStore = CNContactStore()
   private static let lock = NSLock()
   private static var toolsOn = false
   private static let writeLock = NSLock()
@@ -55,6 +57,90 @@ enum MacDesk {
     let mdfind = DeskFiles.finderQuery(query)
     guard !mdfind.isEmpty else { return "Say a name to look for." }
     return DeskPresence.finderHits(spotlight(mdfind))
+  }
+
+  static func contactsText(query: String) -> String {
+    if !Thread.isMainThread {
+      return DispatchQueue.main.sync { contactsText(query: query) }
+    }
+    guard optedIn() else {
+      return "unavailable. The user turned contacts search off in Arthur's settings. If they ask, say you cannot look. Do not invent contacts."
+    }
+    let term = sanitizeSearch(query)
+    guard !term.isEmpty else { return "Say a name to look for." }
+    guard contactsAllowed() else {
+      return "unavailable. Contacts access is off in System Settings. If they ask, say you cannot look. Do not invent contacts."
+    }
+    do {
+      let predicate = CNContact.predicateForContacts(matchingName: term)
+      let keys: [CNKeyDescriptor] = [
+        CNContactGivenNameKey as CNKeyDescriptor,
+        CNContactFamilyNameKey as CNKeyDescriptor,
+        CNContactOrganizationNameKey as CNKeyDescriptor,
+        CNContactEmailAddressesKey as CNKeyDescriptor,
+        CNContactPhoneNumbersKey as CNKeyDescriptor,
+      ]
+      let found = try contactsStore.unifiedContacts(matching: predicate, keysToFetch: keys)
+      let lines = found.prefix(24).map { contact -> ContactLine in
+        let given = contact.givenName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let family = contact.familyName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = [given, family].filter { !$0.isEmpty }.joined(separator: " ")
+        let org = contact.organizationName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let email = (contact.emailAddresses.first?.value as String?)?
+          .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let phone = contact.phoneNumbers.first?.value.stringValue
+          .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return ContactLine(
+          name: name.isEmpty ? (org.isEmpty ? "Contact" : org) : name,
+          organization: org,
+          email: email,
+          phone: phone
+        )
+      }
+      return DeskPresence.contacts(Array(lines))
+    } catch {
+      return "unavailable. Contacts could not be searched. If they ask, say you cannot look. Do not invent contacts."
+    }
+  }
+
+  /// Best-effort Notes title search via AppleScript. Returns unavailable when Automation is denied.
+  static func notesText(query: String) -> String {
+    if !Thread.isMainThread {
+      return DispatchQueue.main.sync { notesText(query: query) }
+    }
+    guard optedIn() else {
+      return "unavailable. The user turned Notes search off in Arthur's settings. If they ask, say you cannot look. Do not invent notes."
+    }
+    let term = sanitizeSearch(query)
+    guard !term.isEmpty else { return "Say a title to look for." }
+    let lit = DeskFiles.appleString(term)
+    guard !lit.isEmpty else { return "Say a title to look for." }
+    let source = """
+    tell application "Notes"
+      set matchNames to {}
+      repeat with aNote in every note
+        try
+          set noteName to name of aNote as string
+          if noteName contains "\(lit)" then
+            set end of matchNames to noteName
+            if (count of matchNames) >= 12 then exit repeat
+          end if
+        end try
+      end repeat
+      set AppleScript's text item delimiters to linefeed
+      set out to matchNames as string
+      set AppleScript's text item delimiters to ""
+      return out
+    end tell
+    """
+    guard let raw = runApple(source) else {
+      return "unavailable. Notes could not be searched. Grant Automation access for Notes, or say you cannot look. Do not invent notes."
+    }
+    let titles = raw
+      .split(separator: "\n", omittingEmptySubsequences: false)
+      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { !$0.isEmpty }
+    return DeskPresence.notes(titles)
   }
 
   static func propose(tool: String, args: [String: Any]) -> String {
@@ -336,6 +422,31 @@ enum MacDesk {
       }
     }
     return false
+  }
+
+  private static func contactsAllowed() -> Bool {
+    let status = CNContactStore.authorizationStatus(for: .contacts)
+    if status == .authorized { return true }
+    if status == .notDetermined {
+      contactsStore.requestAccess(for: .contacts) { _, _ in }
+    }
+    return false
+  }
+
+  /// Shared query sanitizer for contacts and notes. Drops control characters and quotes.
+  private static func sanitizeSearch(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return "" }
+    var term = ""
+    for scalar in trimmed.unicodeScalars {
+      if term.count >= 60 { break }
+      if scalar.value < 32 || scalar.value == 0x7f { continue }
+      if "\"'\\*`".unicodeScalars.contains(scalar) { continue }
+      term.unicodeScalars.append(scalar)
+    }
+    term = term.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard term.count >= 2 else { return "" }
+    return term
   }
 
   private static func dueText(_ item: EKReminder) -> String {
