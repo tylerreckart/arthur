@@ -317,3 +317,26 @@ enum McpRegistryStore {
     return nil
   }
 }
+
+/// A curated MCP server the desk can prefill. The person still finishes the token or path.
+enum McpConnectPreset: String, Hashable, CaseIterable {
+  case github
+  case filesystem
+  case fetch
+
+  var buttonTitle: String {
+    switch self {
+    case .github: return "Connect GitHub"
+    case .filesystem: return "Connect Filesystem"
+    case .fetch: return "Connect Fetch"
+    }
+  }
+
+  var server: McpServer {
+    switch self {
+    case .github: return .github()
+    case .filesystem: return .filesystem()
+    case .fetch: return .fetch()
+    }
+  }
+}

@@ -27,6 +27,7 @@
 		A10000000000000000000073 /* Desk/DeskMeasure.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000067 /* Desk/DeskMeasure.swift */; };
 		A10000000000000000000074 /* Mcp/McpConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000068 /* Mcp/McpConfig.swift */; };
 		A10000000000000000000075 /* Mcp/McpSecrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000069 /* Mcp/McpSecrets.swift */; };
+		A10000000000000000000077 /* Desk/Skills.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000076 /* Desk/Skills.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -57,6 +58,7 @@
 		A10000000000000000000067 /* Desk/DeskMeasure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk/DeskMeasure.swift; sourceTree = "<group>"; };
 		A10000000000000000000068 /* Mcp/McpConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mcp/McpConfig.swift; sourceTree = "<group>"; };
 		A10000000000000000000069 /* Mcp/McpSecrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mcp/McpSecrets.swift; sourceTree = "<group>"; };
+		A10000000000000000000076 /* Desk/Skills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk/Skills.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -143,6 +145,7 @@
 				A10000000000000000000067 /* Desk/DeskMeasure.swift */,
 				A10000000000000000000068 /* Mcp/McpConfig.swift */,
 				A10000000000000000000069 /* Mcp/McpSecrets.swift */,
+				A10000000000000000000076 /* Desk/Skills.swift */,
 			);
 			name = TestSupport;
 			path = Sources;
@@ -285,6 +288,7 @@
 				A10000000000000000000073 /* Desk/DeskMeasure.swift in Sources */,
 				A10000000000000000000074 /* Mcp/McpConfig.swift in Sources */,
 				A10000000000000000000075 /* Mcp/McpSecrets.swift in Sources */,
+				A10000000000000000000077 /* Desk/Skills.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

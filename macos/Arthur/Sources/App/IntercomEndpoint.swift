@@ -209,3 +209,25 @@ enum IntercomDeployment {
     return (text, tls)
   }
 }
+
+/// Whisper, Kokoro, and Arbiter as the desk reports them from `/health`.
+enum IntercomHealth {
+  static func failure(from obj: [String: Any]) -> String? {
+    var parts: [String] = []
+    if let whisper = obj["whisper"] as? [String: Any],
+       !(whisper["ready"] as? Bool ?? false) {
+      parts.append("whisper")
+    }
+    if let kokoro = obj["kokoro"] as? [String: Any],
+       !(kokoro["ready"] as? Bool ?? false) {
+      parts.append("kokoro")
+    }
+    if let arb = obj["arbiter"] as? [String: Any],
+       !(arb["reachable"] as? Bool ?? false) {
+      parts.append("arbiter")
+    }
+    guard !parts.isEmpty else { return nil }
+    if parts.count == 1 { return "\(parts[0]) down" }
+    return parts.joined(separator: ", ") + " down"
+  }
+}

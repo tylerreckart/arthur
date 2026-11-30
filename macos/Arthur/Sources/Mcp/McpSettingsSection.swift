@@ -7,28 +7,6 @@ enum McpEditorRoute: Hashable {
   case preset(McpConnectPreset)
 }
 
-enum McpConnectPreset: String, Hashable, CaseIterable {
-  case github
-  case filesystem
-  case fetch
-
-  var buttonTitle: String {
-    switch self {
-    case .github: return "Connect GitHub"
-    case .filesystem: return "Connect Filesystem"
-    case .fetch: return "Connect Fetch"
-    }
-  }
-
-  var server: McpServer {
-    switch self {
-    case .github: return .github()
-    case .filesystem: return .filesystem()
-    case .fetch: return .fetch()
-    }
-  }
-}
-
 struct McpSettingsSection: View {
   @Environment(AppModel.self) private var model
   @State private var confirmRemove: String?
